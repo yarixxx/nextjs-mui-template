@@ -6,7 +6,7 @@ import {PreviewStep} from "./PreviewStep";
 import {ActivitiesListStep} from "./ActivitiesListStep";
 import {AnalysisStep} from "./AnalysisStep";
 import {SummaryMapStep} from "./SummaryMapStep";
-import SignupForm from "@/src/components/onboarding/SignupForm";
+import SignupForm from "@/src/components/auth/SignupForm";
 
 
 export type StepDefinition = {
@@ -24,7 +24,7 @@ export function createOnboardingSteps(
 
     return [
         {
-            label: "Welcome to GPX Analyser",
+            label: "Welcome",
             description: "Brief introduction",
             render: () => <WelcomeStep/>
         },
@@ -60,15 +60,15 @@ export function createOnboardingSteps(
             render: () =>
                 <AnalysisStep/>
         },
-        {
-            label: "Summary Map",
-            description: "Show summary map",
-            render: () =>
-                <SummaryMapStep/>
-        },
+        // {
+        //     label: "Summary Map",
+        //     description: "Show summary map",
+        //     render: () =>
+        //         <SummaryMapStep/>
+        // },
         {
             label: "Create Account",
-            description: "To keep your progress create account",
+            description: "To keep your progress",
             render: () =>
                 <SignupForm/>
         }

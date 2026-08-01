@@ -35,13 +35,6 @@ const parkStyle = {
     opacity: 0.7,
 }
 
-const paperStyle = {
-    height: 500,
-    width: "100%",
-    mt: 2,
-    overflow: "hidden",
-}
-
 const boxStyle = {
     height: "100%",
     width: "100%",
@@ -60,41 +53,36 @@ export default function MapComponent({location, activities, parks, cities}: MapC
         layer.bindPopup(feature.properties?.name ?? "Unknown park");
     }, []);
 
-    return (
-        <Paper elevation={3} sx={paperStyle}>
-            <Box sx={boxStyle}>
-                <MapContainer
-                    center={location}
-                    zoom={13}
-                    zoomSnap={1}
-                    zoomDelta={1}
-                    style={{
-                        height: "100%",
-                        width: "100%",
-                    }}
-                >
-                    <TileLayer
-                        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                    />
-                    {activities &&
-                        <MapAutoZoom
-                            key={activities.features.length}
-                            activities={activities}
-                            cities={cities}
-                            parks={parks}/>}
-                    {cities && <GeoJSON
-                        data={cities}
-                        style={cityStyle}
-                        onEachFeature={onEachCity}/>}
-                    {parks && <GeoJSON
-                        data={parks}
-                        style={parkStyle}
-                        onEachFeature={onEachPark}/>}
-                    {activities && <GeoJSON
-                        data={activities}
-                        style={activityStyle}/>}
-                </MapContainer>
-            </Box>
-        </Paper>
+    return (<MapContainer
+                center={location}
+                zoom={13}
+                zoomSnap={1}
+                zoomDelta={1}
+                style={{
+                    height: "100%",
+                    width: "100%",
+                }}
+            >
+                <TileLayer
+                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                />
+                {activities &&
+                    <MapAutoZoom
+                        key={activities.features.length}
+                        activities={activities}
+                        cities={cities}
+                        parks={parks}/>}
+                {cities && <GeoJSON
+                    data={cities}
+                    style={cityStyle}
+                    onEachFeature={onEachCity}/>}
+                {parks && <GeoJSON
+                    data={parks}
+                    style={parkStyle}
+                    onEachFeature={onEachPark}/>}
+                {activities && <GeoJSON
+                    data={activities}
+                    style={activityStyle}/>}
+            </MapContainer>
     );
 }

@@ -3,12 +3,13 @@ import {createTheme} from '@mui/material/styles';
 
 const theme = createTheme({
     palette: {
-        mode: 'light', // or 'dark'
         primary: {
-            main: '#1976d2',
+            main: '#F57C00',
+            contrastText: '#ffffff', // text/icon color on primary buttons
         },
         secondary: {
-            main: '#9c27b0',
+            main: '#00897B',
+            contrastText: '#ffffff',
         },
     },
     typography: {

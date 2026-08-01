@@ -1,4 +1,4 @@
-import {FeatureCollection, Geometry} from "geojson";
+import {Feature, FeatureCollection, Geometry} from "geojson";
 import {gpx} from "@tmcw/togeojson";
 
 type RawFeatureRow = {
@@ -13,7 +13,7 @@ type RawActivityData = {
     distance: number;
 }
 
-type RawStreet = {
+export type RawStreet = {
     osm: string;
     name: string;
     city: string | null;
@@ -43,6 +43,28 @@ export type AiSummaryInput = {
     parks: AiPark[];
 };
 
+export function groupByParkOrCityThenName(segments: RawStreet[]) {
+    return Object.entries(
+        segments.reduce((acc, segment) => {
+            const group = segment.park ?? segment.city ?? 'Unknown place';
+            const name = segment.name ?? 'Unknown path';
+
+            acc[group] ??= {};
+            acc[group][name] ??= [];
+            acc[group][name].push(segment);
+
+            return acc;
+        }, {} as Record<string, Record<string, RawStreet[]>>)
+    ).map(([group, names]) => ({
+        group,
+        streets: Object.entries(names).map(([name, segments]) => ({
+            name,
+            segments,
+        })),
+    }));
+}
+
+
 export function buildAiSummaryInput(
     data: RawActivityData
 ): AiSummaryInput {
@@ -71,36 +93,37 @@ export function buildAiSummaryInput(
         activityType: data.activityType,
         activityDistance: `(${data.distance} / 1000).toFixed(2)} km`,
         summary: {
-            totalCities: [...cities.entries()].length,
-            totalParks: [...parks.entries()].length,
+            totalCities: cities.size,
+            totalParks: parks.size,
         },
         cities: [...cities.entries()].map(([name, streets]) => ({
             name,
-            streetCount: [...streets].length,
-            streets: [...streets],
+            streetCount: streets.size,
+            streets: streets.size,
         })),
         parks: [...parks.entries()].map(([name, trails]) => ({
             name,
-            trailsCount: [...trails].length,
+            trailsCount: trails.size,
             trails: [...trails],
         })),
     };
 }
 
 export function convertToGeoJson(data: RawFeatureRow[]): FeatureCollection {
-    const jsons =  (data ? data : []).map((row: RawFeatureRow) => {
-        const {id, geometry, ...properties} = row;
+    const jsons = (data ? data : [])
+        .map((row: RawFeatureRow) => {
+            const {id, geometry, ...properties} = row;
 
-        return {
-            type: 'Feature' as const,
-            id,
-            geometry,
-            properties
-        };
-    });
+            return {
+                type: 'Feature' as const,
+                id,
+                geometry,
+                properties
+            };
+        });
     return {
         type: "FeatureCollection" as const,
-            features: jsons ?? [],
+        features: jsons ?? [],
     }
 }
 
@@ -108,4 +131,34 @@ export async function fileToGpx(file: File) {
     const text = await file.text();
     const xml = new DOMParser().parseFromString(text, "text/xml");
     return gpx(xml);
+}
+
+export function featureCollection(
+    features: Feature[]
+): FeatureCollection {
+    return {
+        type: "FeatureCollection",
+        features,
+    };
+}
+
+export function convertToFeature(item): Feature {
+    const {geometry, id, name, distance, type, area, segments_count} = item;
+    return {
+        type: 'Feature',
+        id,
+        geometry,
+        properties: {
+            name,
+            distance,
+            type,
+            area,
+            segments_count
+        }
+    };
+}
+
+
+export async function filesToFeatureCollection(files: File[]) {
+    return await Promise.all(files.map(fileToGpx));
 }

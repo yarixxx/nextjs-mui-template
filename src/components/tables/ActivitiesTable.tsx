@@ -100,14 +100,6 @@ export default function ActivitiesTable() {
             )
         },
         {
-            field: 'created_at',
-            headerName: 'Uploaded',
-            width: 120,
-            renderCell:
-                ({row}) =>
-                    new Date(row.created_at).toLocaleDateString('en-US')
-        },
-        {
             field: 'summary',
             headerName: 'Show summary',
             sortable: false,

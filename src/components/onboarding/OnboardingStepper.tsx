@@ -12,7 +12,6 @@ import {createOnboardingSteps} from "./onboardingSteps";
 import {useActivityAnalysis} from "@/src/hooks/useActivityAnalysis";
 import {useEffect} from "react";
 
-
 export default function OnboardingStepper() {
     const {
         stagedActivities,
@@ -36,34 +35,48 @@ export default function OnboardingStepper() {
 
     return (
         <Box>
-            <Stepper activeStep={activeStep} orientation="vertical">
-                {steps.map((step) => (
+            <Stepper activeStep={activeStep} orientation="horizontal">
+                {steps.map((step, index) => (
                     <Step key={step.label}>
                         <StepLabel
-                            optional={(<Typography variant="caption">{step.description}</Typography>)}
+                            onClick={() => {
+                                if (activeStep > index) {
+                                    setActiveStep(index);
+                                }
+                            }}
+                            sx={{ cursor: activeStep > index ? 'pointer' : 'default' }}
+                            optional={
+                                <Typography variant="caption">
+                                    {step.description}
+                                </Typography>
+                            }
                         >
                             {step.label}
                         </StepLabel>
-                        <StepContent>
-                            {step.render()}
-
-                            {activeStep > 0 && <Button
-                                onClick={() => setActiveStep((s) => s - 1)}>
-                                Back
-                            </Button>}
-                            {activeStep !== steps.length - 1 && <Button
-                                onClick={() => setActiveStep((s) => s + 1)}>
-                                Next
-                            </Button>}
-                        </StepContent>
                     </Step>
                 ))}
             </Stepper>
-            <Button
-                onClick={() => setActiveStep(0)}
-            >
-                Reset
-            </Button>
+            <Box sx={{ mt: 3 }}>
+                {steps[activeStep].render()}
+
+                <Box sx={{ mt: 2 }}>
+                    {activeStep > 0 && (
+                        <Button onClick={() => setActiveStep((s) => s - 1)}>
+                            Back
+                        </Button>
+                    )}
+
+                    {activeStep < steps.length - 1 && (
+                        <Button
+                            sx={{ ml: 1 }}
+                            variant="contained"
+                            onClick={() => setActiveStep((s) => s + 1)}
+                        >
+                            Next
+                        </Button>
+                    )}
+                </Box>
+            </Box>
         </Box>
     );
 }

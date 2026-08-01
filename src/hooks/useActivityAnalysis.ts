@@ -30,7 +30,7 @@ export function useActivityAnalysis() {
 
         const ids = await uploadActivityAction(activities);
 
-        return await Promise.all(
+        await Promise.all(
             ids.map(async id => {
 
                 const [
@@ -50,6 +50,7 @@ export function useActivityAnalysis() {
                 };
             })
         );
+        return ids;
     }
 
 
@@ -73,6 +74,7 @@ export function useActivityAnalysis() {
         const summary = await generateShortActivitySummary(allStats);
 
         setSummary(summary);
+        return collections;
     }
 
     return {

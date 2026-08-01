@@ -4,12 +4,18 @@ import Button from '@mui/material/Button';
 
 interface FileSelectorProps {
     onFilesSelected: (files: File[]) => void;
+    sx?: {}
     type: string;
+    label: string;
+    multiple: boolean
 }
 
 export function FileSelector({
                                  onFilesSelected,
+                                 sx,
                                  type,
+                                 label,
+                                 multiple = false
                              }: FileSelectorProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,17 +36,17 @@ export function FileSelector({
                 ref={fileInputRef}
                 type="file"
                 accept={type}
-                multiple
+                multiple={multiple}
                 onChange={handleFileChange}
                 style={{display: "none"}}
             />
 
             <Button
                 variant="contained"
+                sx={sx}
                 onClick={() => fileInputRef.current?.click()}
-                sx={{mt: 1, mr: 1}}
             >
-                Select File
+                {label}
             </Button>
         </Box>
     );

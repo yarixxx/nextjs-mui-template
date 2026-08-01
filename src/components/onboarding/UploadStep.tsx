@@ -89,6 +89,7 @@ export function UploadStep({filesSelectedHandler}: UploadStepProps) {
 
                 <FileSelector
                     type="gpx"
+                    label="Upload Activity"
                     onFilesSelected={filesSelectedHandler}
                 />
             </Box>
@@ -135,13 +136,6 @@ export function UploadStep({filesSelectedHandler}: UploadStepProps) {
                                         filesSelectedHandler([file]);
                                     }}>
                                     Analyze
-                                </Button>
-
-                                <Button
-                                    href={sample.file}
-                                    download
-                                >
-                                    Download GPX
                                 </Button>
                             </CardActions>
                         </Card>
