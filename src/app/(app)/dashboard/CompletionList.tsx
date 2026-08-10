@@ -6,16 +6,17 @@ function isComplete(item: PlaceSummary) {
     return item.total_segments === item.visited_segments;
 }
 
+interface CompletionListProps {
+    icon: React.ReactNode;
+    label: string;
+    items: (PlaceSummary)[]
+}
 
 export function CompletionList({
                                    icon,
                                    label,
                                    items,
-                               }: {
-    icon: React.ReactNode;
-    label: string;
-    items: (PlaceSummary)[]
-}) {
+                               }: CompletionListProps) {
     const completedCount = items.filter(isComplete).length;
     const sortedItems = items.sort((a: PlaceSummary, b: PlaceSummary) => {
         return a.total_segments / a.visited_segments - b.total_segments / b.visited_segments

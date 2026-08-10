@@ -1,22 +1,13 @@
-import SignpostIcon from "@mui/icons-material/Signpost";
 import {
-    getCitiesSummary,
-    getStreetsSummary
+    getCitiesSummary
 } from "@/src/services/allActivitiesStats";
 import * as React from "react";
-import {CompletionList} from "@/src/app/(app)/dashboard/CompletionList";
-import LocationCityIcon from "@mui/icons-material/LocationCity";
+import CompletionTable from "@/src/app/(app)/dashboard/CompletionTable";
 
 export async function CitiesList() {
-    console.time('CitiesList');
     const cities = await getCitiesSummary();
-    console.timeEnd('CitiesList');
 
-
-    return <CompletionList
-        items={cities}
-        label="Cities completed"
-        icon={<LocationCityIcon
-            fontSize="small"
-            sx={{color: "text.secondary"}}/>}/>
+    return <CompletionTable items={cities}
+                            label="Cities completed"
+                            type="city"/>
 }

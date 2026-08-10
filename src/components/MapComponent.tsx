@@ -7,13 +7,14 @@ import {GeoJSON, MapContainer, TileLayer} from "react-leaflet";
 import type {Feature, FeatureCollection} from 'geojson';
 import {MapAutoZoom} from "@/src/components/MapAutoZoom";
 import {useCallback} from "react";
-import {Layer} from "leaflet";
+import {Layer, PathOptions, StyleFunction} from "leaflet";
 
 interface MapComponentProps {
     location: [number, number];
     activities?: FeatureCollection;
     parks?: FeatureCollection;
     cities?: FeatureCollection;
+    segments?: FeatureCollection;
 }
 
 const activityStyle = {
@@ -35,6 +36,12 @@ const parkStyle = {
     opacity: 0.7,
 }
 
+function segmentsStyle(feature: FeatureCollection) {
+    return feature?.properties?.visited
+        ? { color: '#2563eb', weight: 2, opacity: 1 }
+        : { color: '#9ca3af', weight: 2, opacity: 0.6 };
+};
+
 const boxStyle = {
     height: "100%",
     width: "100%",
@@ -43,7 +50,7 @@ const boxStyle = {
     justifyContent: "center",
 }
 
-export default function MapComponent({location, activities, parks, cities}: MapComponentProps) {
+export default function MapComponent({location, activities, parks, cities, segments}: MapComponentProps) {
 
     const onEachCity = useCallback((feature: Feature, layer: Layer) => {
         layer.bindPopup(feature.properties?.name ?? "Unknown city");
@@ -53,7 +60,8 @@ export default function MapComponent({location, activities, parks, cities}: MapC
         layer.bindPopup(feature.properties?.name ?? "Unknown park");
     }, []);
 
-    return (<MapContainer
+    return (
+            <MapContainer
                 center={location}
                 zoom={13}
                 zoomSnap={1}
@@ -72,6 +80,9 @@ export default function MapComponent({location, activities, parks, cities}: MapC
                         activities={activities}
                         cities={cities}
                         parks={parks}/>}
+                {segments && <GeoJSON
+                    data={segments}
+                    style={segmentsStyle}/>}
                 {cities && <GeoJSON
                     data={cities}
                     style={cityStyle}

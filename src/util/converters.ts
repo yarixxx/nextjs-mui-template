@@ -130,7 +130,12 @@ export function convertToGeoJson(data: RawFeatureRow[]): FeatureCollection {
 export async function fileToGpx(file: File) {
     const text = await file.text();
     const xml = new DOMParser().parseFromString(text, "text/xml");
-    return gpx(xml);
+    console.log('xml', xml);
+    console.log('trkpt/rtept/wpt count', xml.querySelectorAll("trkpt, rtept, wpt").length);
+
+    const gpxContent = gpx(xml);
+    console.log('gpxContent', gpxContent);
+    return gpxContent;
 }
 
 export function featureCollection(
@@ -160,5 +165,8 @@ export function convertToFeature(item): Feature {
 
 
 export async function filesToFeatureCollection(files: File[]) {
-    return await Promise.all(files.map(fileToGpx));
+    console.log('filesToFeatureCollection', files.length);
+    const maps = files.map(fileToGpx);
+    console.log('maps', await maps)
+    return await Promise.all(maps);
 }

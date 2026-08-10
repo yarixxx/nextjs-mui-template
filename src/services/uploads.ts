@@ -11,12 +11,13 @@ export interface UploadGpxStats {
 }
 
 export async function uploadActivityAction(activities: Feature<Geometry, GeoJsonProperties>[]): Promise<string[]> {
+    console.log('uploadActivityAction', activities);
     const p_activities = activities.map((act) => {
         return {...act, type: act.properties!['type'], time: act.properties!['time'], name: act.properties!['name']}
     });
-    console.log('uploadActivityAction');
     const supabase = await createClient();
     const {data, error} = await supabase.rpc('insert_user_activities_bulk', {p_activities});
+    console.log('data', data);
     if (error) {
         console.error(error);
         throw error;
@@ -48,7 +49,6 @@ export async function claimAchievements(allIds: string[]) {
 }
 
 export async function uploadGpxActivities(activities: FeatureCollection<Geometry, GeoJsonProperties>[]): Promise<UploadGpxStats> {
-    console.log('uploadGpxActivities')
     const idLists = await Promise.all(
         activities.map(async (activity, i) => {
             try {

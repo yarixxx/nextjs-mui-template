@@ -36,7 +36,6 @@ export function ActivityMapDialog({activityId, open, onClose}: ActivityMapDialog
         {keepPreviousData: false}
     );
 
-    // Destructure the pre-computed, pre-cached GeoJSON data directly
     const {activities, parks, cities} = combinedData || {};
 
     return <Dialog
@@ -46,6 +45,11 @@ export function ActivityMapDialog({activityId, open, onClose}: ActivityMapDialog
         maxWidth="md"
         aria-labelledby="scroll-dialog-title"
         aria-describedby="scroll-dialog-description"
+        slotProps={{
+            paper: {
+                sx: { height: "80vh" }
+            }
+        }}
     >
         <DialogTitle id="scroll-dialog-title">Activity Map</DialogTitle>
         <DialogContent dividers={true}>

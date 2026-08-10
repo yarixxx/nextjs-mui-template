@@ -36,3 +36,4 @@ export async function getAllVisitedCitiesShapes(): Promise<FeatureCollection> {
 
     return data;
 }
+

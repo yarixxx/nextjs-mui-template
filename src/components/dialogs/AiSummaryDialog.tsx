@@ -16,8 +16,6 @@ export function AiSummaryDialog({activityId, onClose, open}: ActivityStreetsDial
         {keepPreviousData: false},
     );
 
-    console.log('activity', summary);
-
     return <Dialog
         open={open}
         onClose={onClose}

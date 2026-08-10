@@ -30,6 +30,7 @@ export default function SampleCard({sample}: {sample: Sample}) {
     async function analyzeSample() {
         const file = await loadSample(sample.file);
         const collections = await filesToFeatureCollection([file]);
+        console.log('analyzeSample', collections);
         return await uploadGpxActivities(collections)
     }
 
@@ -44,7 +45,6 @@ export default function SampleCard({sample}: {sample: Sample}) {
                     disabled={loading}
                     variant="contained"
                     onClick={async () => {
-                        console.log('click!')
                         setLoading(true);
                         try {
                             const {allIds} = await analyzeSample();

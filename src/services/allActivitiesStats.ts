@@ -13,6 +13,7 @@ export interface ActivitySummary {
 
 export interface PlaceSummary {
     name: string | null;
+    osm: string;
     visited_segments: number;
     total_segments: number
 }
@@ -104,7 +105,7 @@ export async function getParksSummary(): Promise<PlaceSummary[]> {
     return getStats<PlaceSummary[]>("get_parks_summary");
 }
 
-interface StreetSummary extends PlaceSummary {
+export interface StreetSummary extends PlaceSummary {
     city_name: string
     park_name: string
 }
@@ -112,11 +113,12 @@ interface StreetSummary extends PlaceSummary {
 export async function getStreetsSummary(): Promise<PlaceSummary[]> {
     const rawSummary = await getStats<StreetSummary[]>("get_streets_summary");
     return rawSummary.map(
-        ({name, city_name, park_name, visited_segments, total_segments}) => {
+        ({name, osm, city_name, park_name, visited_segments, total_segments}) => {
             return {
                 name: `${name} (${city_name || park_name || 'Undisclosed location'})`,
                 visited_segments,
                 total_segments,
+                osm
             }
         })
 }

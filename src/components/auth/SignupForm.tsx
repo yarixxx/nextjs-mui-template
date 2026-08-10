@@ -1,15 +1,16 @@
 "use client";
 
-import {useState} from "react";
+import React, {useState} from "react";
 import {
     Button,
     Card,
     CardContent,
     TextField,
     Stack,
-    Alert,
+    Alert, Link,
 } from "@mui/material";
 import {createClient} from "@/src/lib/supabase/client";
+import NextLink from "next/link";
 
 export default function SignupForm() {
     const supabase = createClient();
@@ -34,7 +35,6 @@ export default function SignupForm() {
         }
 
         setMessage("Account created successfully");
-        console.log(data.user);
     }
 
     return (
@@ -78,7 +78,7 @@ export default function SignupForm() {
 
                     {message && (
                         <Alert>
-                            {message}
+                            {message} <NextLink href="/dashboard/">Go to Dashboard</NextLink>
                         </Alert>
                     )}
                 </Stack>

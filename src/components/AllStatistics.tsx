@@ -6,7 +6,7 @@ import LocationCityIcon from "@mui/icons-material/LocationCity";
 import ParkIcon from "@mui/icons-material/Park";
 import StraightenIcon from "@mui/icons-material/Straighten";
 import * as React from "react";
-import {AllActivitiesSummary, PlaceSummary} from "@/src/services/allActivitiesStats";
+import {AllActivitiesSummary, PlaceSummary, StreetSummary} from "@/src/services/allActivitiesStats";
 
 interface AllStatisticsProps {
     stats: AllActivitiesSummary

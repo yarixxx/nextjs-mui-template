@@ -1,21 +1,29 @@
 import React, {useState} from "react";
 import Button from "@mui/material/Button";
 import {AiSummaryDialog} from "@/src/components/dialogs/AiSummaryDialog";
+import InfoDialog from "@/src/components/dialogs/InfoDialog";
 
 type ShowActivitySummaryProps = {
-    activityId: string;
+    ai_summary: string;
+    id: string
 };
 
-export function ShowActivitySummaryCell({ activityId }: ShowActivitySummaryProps) {
+export function ShowActivitySummaryCell({ai_summary, id}: ShowActivitySummaryProps) {
     const [open, setOpen] = useState(false);
+    function close() {
+        setOpen(false)
+    }
 
     return (
         <>
             <Button onClick={() => setOpen(true)}>Show Ai Summary</Button>
-            {open && <AiSummaryDialog
-                activityId={activityId}
+            {open && ai_summary ? <InfoDialog
                 open={open}
-                onClose={() => setOpen(false)}
+                message={ai_summary}
+                onClose={close}/> : <AiSummaryDialog
+                activityId={id}
+                open={open}
+                onClose={close}
             />
             }
         </>

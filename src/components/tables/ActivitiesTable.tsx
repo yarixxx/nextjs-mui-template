@@ -29,7 +29,7 @@ type TrailRow = {
     claimed_cities_count?: number | null;
 };
 
-export default function ActivitiesTable() {
+export default function ActivitiesTable1() {
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
     const [sortModel, setSortModel] = useState<GridSortModel>([

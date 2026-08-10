@@ -8,8 +8,6 @@ export function CreateAccountDialog() {
     const [open, setOpen] = useState(false);
     const {isAnonymous, user} = useAuth();
 
-    console.log('isAnonymous', isAnonymous, user);
-
     function handleClickOpen() {
         setOpen(true);
     }
