@@ -3,7 +3,7 @@
 import {DataGrid, GridColDef, GridSortModel} from '@mui/x-data-grid';
 import useSWR from 'swr';
 import React, {useState} from "react";
-import {Paper} from "@mui/material";
+import {FormControlLabel, Checkbox, Paper, Stack} from "@mui/material";
 import ErrorMessage from "@/src/components/ErrorMessage";
 import {PageResult, userParksFetcher} from "@/src/services/activities";
 import Button from "@mui/material/Button";
@@ -33,12 +33,15 @@ export default function UserParksTable() {
     const [sortModel, setSortModel] = useState<GridSortModel>([
         {field: 'name', sort: 'desc'},
     ]);
+    const [hideNoSegments, setHideNoSegments] = useState(false);
+    const [hideCompleted, setHideCompleted] = useState(false);
+
     const sortField = sortModel[0]?.field ?? 'name';
     const sortDirection = sortModel[0]?.sort ?? 'desc';
 
     const {data, isLoading, error} = useSWR<PageResult>(
-        ['userParksFetcher', page, pageSize, sortField, sortDirection],
-        () => userParksFetcher(page, pageSize, sortField, sortDirection),
+        ['userParksFetcher', page, pageSize, sortField, sortDirection, hideNoSegments, hideCompleted],
+        () => userParksFetcher(page, pageSize, sortField, sortDirection, {hideNoSegments, hideCompleted}),
         {keepPreviousData: true},
     );
 
@@ -97,7 +100,33 @@ export default function UserParksTable() {
     const rowCount = data?.total || 0;
 
     return (
-        <Paper sx={{height: 700, width: '100%'}}>
+        <Paper sx={{height: 700, width: '100%', p: 1}}>
+            <Stack direction="row" spacing={2} sx={{mb: 1, px: 1}}>
+                <FormControlLabel
+                    control={
+                        <Checkbox
+                            checked={hideNoSegments}
+                            onChange={(e) => {
+                                setHideNoSegments(e.target.checked);
+                                setPage(0);
+                            }}
+                        />
+                    }
+                    label="Hide parks without segments"
+                />
+                <FormControlLabel
+                    control={
+                        <Checkbox
+                            checked={hideCompleted}
+                            onChange={(e) => {
+                                setHideCompleted(e.target.checked);
+                                setPage(0);
+                            }}
+                        />
+                    }
+                    label="Hide completed parks"
+                />
+            </Stack>
             <DataGrid
                 columns={columns}
                 rows={rows}

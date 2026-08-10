@@ -4,7 +4,7 @@ import {Feature, FeatureCollection, GeoJsonProperties, Geometry} from "geojson";
 import {buildAiSummaryInput, fileToGpx} from "@/src/util/converters";
 import {generateActivitySummary} from "@/src/services/ai";
 
-interface NamedFeatureCollection extends FeatureCollection {
+export interface NamedFeatureCollection extends FeatureCollection {
     name: string;
 }
 
@@ -114,6 +114,30 @@ export async function getActivityParks(activity_id: string) {
     return data;
 }
 
+
+export async function getCityShape(p_city_id: string): Promise<NamedFeatureCollection> {
+    const supabase = await createClient();
+    const {data, error} = await supabase.rpc("get_city_shape", {p_city_id});
+
+    if (error) {
+        console.error(error);
+        throw error;
+    }
+
+    return data;
+}
+
+export async function getCitySegmentsShape(p_city_id: string): Promise<FeatureCollection> {
+    const supabase = await createClient();
+    const {data, error} = await supabase.rpc("get_city_segments_shape", {p_city_id});
+
+    if (error) {
+        console.error(error);
+        throw error;
+    }
+
+    return data;
+}
 
 export async function getParkShape(p_park_id: string): Promise<NamedFeatureCollection> {
     const supabase = await createClient();
@@ -237,11 +261,36 @@ export async function visitedParksFetcher(
     return pagedTableFetcher("my_visited_parks_full", page, pageSize, sortField, sortDirection, completionFilter);
 }
 
-export async function userParksFetcher(
-    page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', completionFilter: CompletionFilter = 'all'
+export async function userCitiesFetcher(
+    page: number,
+    pageSize: number,
+    sortField = 'name',
+    sortDirection: SortDirection = 'asc'
 ) {
-    return pagedTableFetcher("park_segment_progress", page, pageSize, sortField, sortDirection, completionFilter);
+    return pagedTableFetcher(
+        "cities_segment_progress",
+        page,
+        pageSize,
+        sortField,
+        sortDirection
+    );
+}
+
+export async function userParksFetcher(
+    page: number,
+    pageSize: number,
+    sortField = 'name',
+    sortDirection: SortDirection = 'asc',
+    segmentsFilter: {hideNoSegments: boolean, hideCompleted: boolean}
+) {
+    return pagedTableFetcher(
+        "park_segment_progress",
+        page,
+        pageSize,
+        sortField,
+        sortDirection,
+        segmentsFilter,
+    );
 }
 
 
@@ -274,17 +323,24 @@ async function pagedTableFetcher(
     pageSize: number,
     sortField = 'name',
     sortDirection: SortDirection = 'asc',
-    completionFilter?: CompletionFilter
+    segmentsFilter?: {hideNoSegments: boolean, hideCompleted: boolean}
 ): Promise<PageResult> {
     const supabase = createClient();
     const {data: {user}} = await supabase.auth.getUser();
+    if (!user) {
+        throw new Error('Not authenticated');
+    }
     const from = page * pageSize;
     const to = from + pageSize - 1;
     let query = supabase.from(table).select('*', {count: 'exact'});
 
-    // Optional completion filter
-    if (completionFilter === 'completed') query = query.eq('is_completed', true);
-    if (completionFilter === 'not_completed') query = query.eq('is_completed', false);
+    if (segmentsFilter?.hideNoSegments) {
+        query = query.gt('total_segments', 0);
+    }
+
+    if (segmentsFilter?.hideCompleted) {
+        query = query.neq('progress', 100);
+    }
 
     const {data, count, error} = await query
         .order(sortField, {ascending: sortDirection === 'asc'})
@@ -293,6 +349,7 @@ async function pagedTableFetcher(
 
     if (error) {
         console.error('pagedTableFetcher', table, error.message);
+        throw new Error(`Failed to fetch ${table}: ${error.message}`);
     }
     return {rows: data ?? [], total: count ?? 0};
 }

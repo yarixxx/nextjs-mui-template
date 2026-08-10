@@ -49,6 +49,7 @@ export async function BriefStats() {
             icon: <LocationCityIcon fontSize="small" />,
             label: "Cities",
             value: citiesCount.toLocaleString(),
+            href: "/dashboard/cities",
         },
         {
             key: "parks",

@@ -44,6 +44,12 @@ export default function AppHeader() {
                 >
                     Parks
                 </Button>
+                <Button
+                    color="inherit"
+                    onClick={() => router.push('/dashboard/cities')}
+                >
+                    Cities
+                </Button>
             </Box>
             <LogoutButton/>
         </Toolbar>

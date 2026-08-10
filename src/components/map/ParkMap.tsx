@@ -1,16 +1,18 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
+import type {PathOptions} from 'leaflet';
 import {GeoJSON, MapContainer, TileLayer} from "react-leaflet";
 import type {Feature, FeatureCollection} from 'geojson';
 import {useCallback} from "react";
 import {Layer} from "leaflet";
 import {ParkAutoZoom} from "@/src/components/map/ParkAutoZoom";
+import {NamedFeatureCollection} from "@/src/services/activities";
 
 interface ParkMapProps {
     location: [number, number];
     activities?: FeatureCollection;
-    park: FeatureCollection;
+    park: NamedFeatureCollection;
     segments?: FeatureCollection;
 }
 
@@ -27,8 +29,10 @@ const parkStyle = {
     opacity: 0.7,
 }
 
-function segmentsStyle(feature: {properties: {visited: boolean}}) {
-    return feature?.properties?.visited
+
+function segmentsStyle(feature?: Feature): PathOptions {
+    const visited = feature?.properties?.visited;
+    return visited
         ? { color: 'green', weight: 2, opacity: 1 }
         : { color: 'olive', weight: 2, opacity: 0.5, dashArray: '4, 4' };
 }

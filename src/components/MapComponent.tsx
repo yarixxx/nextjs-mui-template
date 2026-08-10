@@ -1,13 +1,11 @@
 "use client";
 
-import Paper from "@mui/material/Paper";
-import Box from "@mui/material/Box";
 import "leaflet/dist/leaflet.css";
 import {GeoJSON, MapContainer, TileLayer} from "react-leaflet";
 import type {Feature, FeatureCollection} from 'geojson';
 import {MapAutoZoom} from "@/src/components/MapAutoZoom";
 import {useCallback} from "react";
-import {Layer, PathOptions, StyleFunction} from "leaflet";
+import {Layer} from "leaflet";
 
 interface MapComponentProps {
     location: [number, number];

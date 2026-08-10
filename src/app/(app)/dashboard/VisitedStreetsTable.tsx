@@ -20,7 +20,6 @@ interface VisitedStreetsTableProps {
 }
 
 export default function VisitedStreetsTable({osm}: VisitedStreetsTableProps) {
-
     const {data, isLoading} = useSWR(
         ['getStreetsForCity', osm],
         () => getStreetsForCity(osm),

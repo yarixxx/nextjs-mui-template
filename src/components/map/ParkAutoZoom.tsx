@@ -10,8 +10,6 @@ interface ParkAutoZoomProps {
 export function ParkAutoZoom({parks}: ParkAutoZoomProps) {
     const map = useMap();
 
-    console.log('ParkAutoZoom', parks)
-
     useEffect(() => {
             const bounds = L.latLngBounds([]);
 
