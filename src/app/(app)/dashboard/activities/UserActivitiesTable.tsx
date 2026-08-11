@@ -6,33 +6,13 @@ import React, {useState} from "react";
 import {Paper} from "@mui/material";
 import ActivityTypeIcon from "@/src/components/ActivityTypeIcon";
 import ErrorMessage from "@/src/components/ErrorMessage";
-import {userActivitiesFetcher} from "@/src/services/activities";
+import {userActivitiesFetcher, UserActivity} from "@/src/services/activities";
 import DeleteActivityButton from "@/src/components/DeleteActivityButton";
-import {CitiesCell} from "@/src/components/cells/CitiesCell";
-import {SegmentsCell} from "@/src/components/cells/SegmentsCell";
 import {ShowMapCell} from "@/src/components/cells/ShowMapCell";
-import {ParksCell} from "@/src/components/cells/ParksCell";
 import {ShowActivitySummaryCell} from "@/src/components/cells/ShowActivitySummaryCell";
 import UploadActivity from "@/src/components/UploadActivity";
-import AppHeader from "@/src/app/(app)/dashboard/AppHeader";
 import {UploadGpxStats} from "@/src/services/uploads";
 import Button from "@mui/material/Button";
-
-type TrailRow = {
-    id: string;
-    name: string;
-    highway?: string | null;
-    time: string;
-    created_at: string;
-    activity_type?: string | null;
-    segment_count?: number | null;
-    total_segment_count?: number | null;
-    length_m: number;
-    claimed_segments_count?: number | null;
-    claimed_parks_count?: number | null;
-    claimed_cities_count?: number | null;
-    ai_summary: string
-};
 
 export default function UserActivitiesTable() {
     const [page, setPage] = useState(0);
@@ -54,7 +34,7 @@ export default function UserActivitiesTable() {
         {keepPreviousData: true},
     );
 
-    const columns: GridColDef<TrailRow>[] = [
+    const columns: GridColDef<UserActivity>[] = [
         {
             field: 'name',
             headerName: 'Name',
@@ -74,7 +54,7 @@ export default function UserActivitiesTable() {
             headerName: 'Distance',
             width: 90,
             renderCell: ({row}) =>
-                `${(row.length_m / 1000).toFixed(2)} km`,
+                row.length_m && `${(row.length_m / 1000).toFixed(2)} km`,
         },
         {
             field: 'stats',
@@ -124,7 +104,7 @@ export default function UserActivitiesTable() {
         return <ErrorMessage message="Failed to load activities data."/>;
     }
 
-    const rows = (data?.rows ?? []) as TrailRow[];
+    const rows = data?.rows ?? []
     const rowCount = data?.total || 0;
 
     return (
@@ -134,7 +114,7 @@ export default function UserActivitiesTable() {
                 multiple={true}
                 sx={{}}
                 callback={onUploaded}/>
-            <DataGrid<TrailRow>
+            <DataGrid<UserActivity>
                 columns={columns}
                 rows={rows}
                 rowCount={rowCount}

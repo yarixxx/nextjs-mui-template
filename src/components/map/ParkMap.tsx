@@ -29,6 +29,10 @@ const parkStyle = {
     opacity: 0.7,
 }
 
+export interface NamedFeature extends Feature {
+    name: string;
+}
+
 
 function segmentsStyle(feature?: Feature): PathOptions {
     const visited = feature?.properties?.visited;
@@ -38,7 +42,7 @@ function segmentsStyle(feature?: Feature): PathOptions {
 }
 
 export default function ParkMap({location, activities, park, segments}: ParkMapProps) {
-    const onEachPark = useCallback((feature: Feature, layer: Layer) => {
+    const onEachPark = useCallback((feature: NamedFeature, layer: Layer) => {
         layer.bindPopup(feature.name ?? "Unknown park");
     }, []);
 

@@ -45,15 +45,6 @@ export type PageResult<T = unknown> = {
     total: number;
 };
 export type CompletionFilter = 'all' | 'completed' | 'not_completed';
-export type StatsResults = {
-    activities: number;
-    visitedParks: number;
-    completedParks: number;
-    inProgressParks: number;
-    trails: number;
-    visitedCities: number;
-    segments: number;
-};
 
 
 export async function getUserActivitiesShape() {
@@ -195,7 +186,10 @@ export async function visitedCitiesFetcher(
 
 export async function visitedStreetsForCityFetcher(
     page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', segmentsFilter: { hideCompleted?: boolean, cityId: string }) {
+    sortField = 'name', sortDirection: SortDirection = 'asc', segmentsFilter: {
+        hideCompleted?: boolean,
+        cityId: string
+    }) {
     console.log('segmentsFilter', segmentsFilter.cityId);
     const data = await pagedTableFetcher("city_streets_progress", page, pageSize, sortField, sortDirection, segmentsFilter);
     console.log('visitedStreetsForCityFetcher', data);
@@ -223,7 +217,7 @@ export interface CitySegmentProgress {
 export async function userCitiesFetcher(
     page: number,
     pageSize: number,
-    sortField = 'name',
+    sortField: string,
     sortDirection: SortDirection = 'asc'
 ): Promise<PageResult<CitySegmentProgress>> {
     return pagedTableFetcher(
@@ -261,26 +255,11 @@ export async function visitedStreetsWithSegmentsFetcher(
     return pagedTableFetcher("my_visited_streets_short", page, pageSize, actualSortField, sortDirection);
 }
 
-export async function findVisitedSegments(activityId: string) {
-    const supabase = createClient();
-    const {data, error} = await supabase.rpc(
-        'find_visited_segments',
-        {activity_id: activityId, percent_complete: 0.99}
-    );
-    if (error) {
-        console.error(error);
-    }
-    return (data ? data : []).map(
-        ({user_id, activity_id, osm}: { user_id: string, activity_id: string, osm: string }) => {
-            return {user_id, activity_id, osm};
-        });
-}
-
 async function pagedTableFetcher<T>(
     table: string,
     page: number,
     pageSize: number,
-    sortField = 'name',
+    sortField: string,
     sortDirection: SortDirection = 'asc',
     segmentsFilter?: { hideNoSegments?: boolean, hideCompleted?: boolean, cityId?: string }
 ): Promise<PageResult<T>> {
@@ -304,6 +283,8 @@ async function pagedTableFetcher<T>(
     if (segmentsFilter?.cityId) {
         query = query.eq('city_id', segmentsFilter.cityId);
     }
+
+    console.log('sortField', sortField);
 
     const {data, count, error} = await query
         .order(sortField, {ascending: sortDirection === 'asc'})
@@ -333,15 +314,30 @@ export async function activitiesFetcherShort(
     return pagedTableFetcher("my_activities_short", page, pageSize, sortField, sortDirection);
 }
 
+export interface UserActivity {
+    id: string;
+    user_id: string | null;
+    properties: Record<string, unknown> | null;
+    geometry: GeoJSON.Geometry;
+    geom_hash: string | null;
+    created_at: string | null;
+    simplified_geometry: GeoJSON.Geometry | null;
+    buffer_geometry: GeoJSON.Geometry | null;
+    activity_date: string | null;
+    activity_type: string | null;
+    name: string;
+    length_m: number | null;
+    ai_summary: string | null;
+    ai_summary_generated_at: string | null;
+}
 
 export async function userActivitiesFetcher(
     page: number,
     pageSize: number,
     sortField = 'name',
-    sortDirection: SortDirection = 'asc'): Promise<PageResult> {
-    const data = await pagedTableFetcher("user_activities", page, pageSize, sortField, sortDirection);
-    console.log('userActivitiesFetcher', data)
-    return data;
+    sortDirection: SortDirection = 'asc') {
+    return await pagedTableFetcher<UserActivity>(
+        "user_activities", page, pageSize, sortField, sortDirection);
 }
 
 

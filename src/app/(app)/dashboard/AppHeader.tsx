@@ -1,7 +1,6 @@
 'use client';
 
-import {AppBar, Box, IconButton, Toolbar, Button} from "@mui/material";
-import SignpostIcon from "@mui/icons-material/Signpost";
+import {AppBar, Box, Toolbar, Button} from "@mui/material";
 import Typography from "@mui/material/Typography";
 import LogoutButton from "@/src/components/auth/LogoutButton";
 import { useRouter } from "next/navigation";
@@ -12,9 +11,6 @@ export default function AppHeader() {
 
     return <AppBar position="static" color="default" elevation={1}>
         <Toolbar>
-            <IconButton edge="start" color="inherit" aria-label="menu" size="large" sx={{mr: 2}}>
-                <SignpostIcon sx={{fontSize: 32, color: "text.secondary"}}/>
-            </IconButton>
             <Typography
                 variant="h6"
                 component="div"
@@ -51,6 +47,7 @@ export default function AppHeader() {
                     Cities
                 </Button>
             </Box>
+            <Box sx={{flexGrow: 1}}/>
             <LogoutButton/>
         </Toolbar>
     </AppBar>

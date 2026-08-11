@@ -3,9 +3,9 @@
 import {DataGrid, GridColDef, GridSortModel} from '@mui/x-data-grid';
 import useSWR from 'swr';
 import React, {useState} from "react";
-import {Paper,} from "@mui/material";
+import {Paper, SortDirection,} from "@mui/material";
 import ErrorMessage from "@/src/components/ErrorMessage";
-import {PageResult, userCitiesFetcher,} from "@/src/services/activities";
+import {CitySegmentProgress, userCitiesFetcher,} from "@/src/services/activities";
 import Button from "@mui/material/Button";
 import {CityMapDialog} from "@/src/app/(app)/dashboard/cities/CityMapDialog";
 import {CityStreetsDialog} from "@/src/app/(app)/dashboard/CityStreetsDialog";
@@ -31,25 +31,23 @@ export default function UserCitiesTable() {
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
     const [sortModel, setSortModel] = useState<GridSortModel>([
-        {field: 'name', sort: 'desc'},
+        {field: 'progress', sort: 'desc'},
     ]);
 
-    const sortField = sortModel[0]?.field ?? 'name';
-    const sortDirection = sortModel[0]?.sort ?? 'desc';
+    const sortField = sortModel[0]?.field ?? 'progress';
+    const sortDirection: SortDirection = sortModel[0]?.sort ?? 'desc';
 
-    const {data, isLoading, error} = useSWR<PageResult>(
+    const {data, isLoading, error} = useSWR(
         ['userCitiesFetcher', page, pageSize, sortField, sortDirection],
         () => userCitiesFetcher(page, pageSize, sortField, sortDirection),
         {keepPreviousData: true},
     );
 
-    console.log('userCitiesFetcher', data);
-
     if (error) {
         return <ErrorMessage message="Failed to load parks data."/>;
     }
 
-    const columns: GridColDef[] = [
+    const columns: GridColDef<CitySegmentProgress>[] = [
         {
             field: 'name',
             headerName: 'Name',
@@ -91,17 +89,17 @@ export default function UserCitiesTable() {
                 ({row}) => row.total_segments ?
                     <CityStreetsDialog
                         cityId={row.id}
-                        label={row.total_segments}
+                        label={`${row.total_segments}`}
                         name={row.name}/> : <Button disabled={true}>0</Button>
         },
     ];
 
-    const rows = (data?.rows ?? []) as CityProps[];
+    const rows = data?.rows ?? []
     const rowCount = data?.total || 0;
 
     return (
         <Paper sx={{height: 700, width: '100%', p: 1}}>
-            <DataGrid
+            <DataGrid<CitySegmentProgress>
                 columns={columns}
                 rows={rows}
                 rowCount={rowCount}

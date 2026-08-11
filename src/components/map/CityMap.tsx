@@ -29,6 +29,9 @@ const cityStyle = {
     opacity: 0.7,
 }
 
+export interface NamedFeature extends Feature {
+    name: string;
+}
 
 function segmentsStyle(feature?: Feature): PathOptions {
     const visited = feature?.properties?.visited;
@@ -38,7 +41,7 @@ function segmentsStyle(feature?: Feature): PathOptions {
 }
 
 export default function CityMap({location, activities, city, segments}: CityMapProps) {
-    const onEachCity = useCallback((feature: Feature, layer: Layer) => {
+    const onEachCity = useCallback((feature: NamedFeature, layer: Layer) => {
         layer.bindPopup(feature.name ?? "Unknown city!");
     }, []);
 

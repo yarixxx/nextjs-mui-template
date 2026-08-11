@@ -4,7 +4,7 @@ import {AiSummaryDialog} from "@/src/components/dialogs/AiSummaryDialog";
 import InfoDialog from "@/src/components/dialogs/InfoDialog";
 
 type ShowActivitySummaryProps = {
-    ai_summary: string;
+    ai_summary: string | null;
     id: string
 };
 

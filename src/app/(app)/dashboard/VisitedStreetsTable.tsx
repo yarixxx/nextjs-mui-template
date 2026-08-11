@@ -1,5 +1,4 @@
 import Paper from '@mui/material/Paper';
-import {PlaceSummary} from "@/src/services/allActivitiesStats";
 import * as React from "react";
 import useSWR from "swr";
 import {DataGrid, GridColDef, GridSortModel} from "@mui/x-data-grid";
@@ -7,10 +6,6 @@ import {Checkbox, FormControlLabel, Stack} from "@mui/material";
 import {useState} from "react";
 import {PageResult, visitedStreetsForCityFetcher} from "@/src/services/activities";
 import ErrorMessage from "@/src/components/ErrorMessage";
-
-export function isComplete(item: PlaceSummary) {
-    return item.total_segments === item.visited_segments;
-}
 
 interface VisitedStreetsTableProps {
     cityId: string;

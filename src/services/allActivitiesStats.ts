@@ -111,19 +111,6 @@ export interface StreetSummary extends PlaceSummary {
     park_name: string
 }
 
-export async function getStreetsSummary(): Promise<PlaceSummary[]> {
-    const rawSummary = await getStats<StreetSummary[]>("get_streets_summary");
-    return rawSummary.map(
-        ({name, osm, city_name, park_name, visited_segments, total_segments}) => {
-            return {
-                name: `${name} (${city_name || park_name || 'Undisclosed location'})`,
-                visited_segments,
-                total_segments,
-                osm
-            }
-        })
-}
-
 export async function getStats<T>(rpc: string): Promise<T> {
     const supabase = await createClient();
     const {data, error} = await supabase.rpc(rpc);

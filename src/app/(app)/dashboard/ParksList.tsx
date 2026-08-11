@@ -1,6 +1,5 @@
 import {getParksSummary} from "@/src/services/allActivitiesStats";
 import * as React from "react";
-import ParkIcon from "@mui/icons-material/Park";
 import CompletionTable from "@/src/app/(app)/dashboard/CompletionTable";
 
 export async function ParksList() {
