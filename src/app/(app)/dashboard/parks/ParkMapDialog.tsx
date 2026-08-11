@@ -28,9 +28,6 @@ export function ParkMapDialog({parkId, open, onClose}: ParkMapDialogProps) {
         () => getUserActivitiesShape()
     );
 
-
-
-
     return <Dialog
         open={open}
         onClose={onClose}

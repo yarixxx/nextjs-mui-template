@@ -51,7 +51,7 @@ export default function CompletionTable({
                                 sx={{'&:last-child td, &:last-child th': {border: 0}}}
                             >
                                 <TableCell component="th" scope="row">
-                                    {type === 'park' ? <ParkTrailsDialog label={item.name ?? "Unnamed"} osm={item.osm}/> :
+                                    {type === 'park' ? <ParkTrailsDialog name={item.name ?? 'Unknown'} label={item.name ?? "Unnamed"} osm={item.osm}/> :
                                         <CityStreetsDialog label={item.name ?? "Unnamed"} osm={item.osm}/>}
                                 </TableCell>
                                 <TableCell align="right">

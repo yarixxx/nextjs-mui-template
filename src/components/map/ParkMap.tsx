@@ -39,10 +39,9 @@ function segmentsStyle(feature?: Feature): PathOptions {
 
 export default function ParkMap({location, activities, park, segments}: ParkMapProps) {
     const onEachPark = useCallback((feature: Feature, layer: Layer) => {
-        layer.bindPopup(feature.properties?.name ?? "Unknown park");
+        layer.bindPopup(feature.name ?? "Unknown park");
     }, []);
 
-    console.log('park', park);
     return (
         <MapContainer
             center={location}

@@ -9,6 +9,7 @@ import {PageResult, userCitiesFetcher,} from "@/src/services/activities";
 import Button from "@mui/material/Button";
 import {ParkTrailsDialog} from "@/src/app/(app)/dashboard/ParkTrailsDialog";
 import {CityMapDialog} from "@/src/app/(app)/dashboard/cities/CityMapDialog";
+import {CityStreetsDialog} from "@/src/app/(app)/dashboard/CityStreetsDialog";
 
 interface CityProps {
     id: string
@@ -42,6 +43,8 @@ export default function UserCitiesTable() {
         () => userCitiesFetcher(page, pageSize, sortField, sortDirection),
         {keepPreviousData: true},
     );
+
+    console.log('userCitiesFetcher', data);
 
     if (error) {
         return <ErrorMessage message="Failed to load parks data."/>;
@@ -82,13 +85,13 @@ export default function UserCitiesTable() {
         },
         {
             field: 'trailsList',
-            headerName: 'Trails',
+            headerName: 'Streets',
             sortable: false,
             width: 150,
             renderCell:
                 ({row}) => row.total_segments ?
-                    <ParkTrailsDialog
-                        osm={row.osm}
+                    <CityStreetsDialog
+                        cityId={row.id}
                         label={row.total_segments}
                         name={row.name}/> : <Button disabled={true}>0</Button>
         },

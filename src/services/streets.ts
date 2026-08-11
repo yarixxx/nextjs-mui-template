@@ -11,7 +11,7 @@ export async function getTrailsForPark(osm: string): Promise<PlaceSummary[]> {
 export async function getStreetsForCity(osm: string): Promise<PlaceSummary[]> {
     const supabase = createClient();
     const {data} = await supabase.rpc("get_streets_for_city", {city_osm: osm});
-    console.log('data', data);
+    console.log('getStreetsForCity', data);
     return data;
 }
 

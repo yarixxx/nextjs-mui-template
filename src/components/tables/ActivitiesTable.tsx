@@ -14,21 +14,6 @@ import {ShowMapCell} from "@/src/components/cells/ShowMapCell";
 import {ParksCell} from "@/src/components/cells/ParksCell";
 import {ShowActivitySummaryCell} from "@/src/components/cells/ShowActivitySummaryCell";
 
-type TrailRow = {
-    id: string;
-    name: string;
-    highway?: string | null;
-    time: string;
-    created_at: string;
-    type?: string | null;
-    segment_count?: number | null;
-    total_segment_count?: number | null;
-    distance: number;
-    claimed_segments_count?: number | null;
-    claimed_parks_count?: number | null;
-    claimed_cities_count?: number | null;
-};
-
 export default function ActivitiesTable1() {
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(10);
@@ -44,7 +29,7 @@ export default function ActivitiesTable1() {
         {keepPreviousData: true},
     );
 
-    const columns: GridColDef<TrailRow>[] = [
+    const columns: GridColDef<Activity>[] = [
         {
             field: 'name',
             headerName: 'Name',
@@ -106,7 +91,7 @@ export default function ActivitiesTable1() {
             width: 175,
             renderCell:
                 ({row}) => {
-                    return <ShowActivitySummaryCell activityId={row.id} />
+                    return <ShowActivitySummaryCell ai_summary={row.id} id={row.id} />
                 }
         },
         {

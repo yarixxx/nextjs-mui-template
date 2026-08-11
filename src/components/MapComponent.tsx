@@ -5,7 +5,7 @@ import {GeoJSON, MapContainer, TileLayer} from "react-leaflet";
 import type {Feature, FeatureCollection} from 'geojson';
 import {MapAutoZoom} from "@/src/components/MapAutoZoom";
 import {useCallback} from "react";
-import {Layer} from "leaflet";
+import {Layer, type PathOptions} from "leaflet";
 
 interface MapComponentProps {
     location: [number, number];
@@ -34,11 +34,11 @@ const parkStyle = {
     opacity: 0.7,
 }
 
-function segmentsStyle(feature: FeatureCollection) {
+function segmentsStyle(feature: Feature): PathOptions {
     return feature?.properties?.visited
         ? { color: '#2563eb', weight: 2, opacity: 1 }
         : { color: '#9ca3af', weight: 2, opacity: 0.6 };
-};
+}
 
 const boxStyle = {
     height: "100%",

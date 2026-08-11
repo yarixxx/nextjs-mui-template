@@ -15,7 +15,8 @@ export interface PlaceSummary {
     name: string | null;
     osm: string;
     visited_segments: number;
-    total_segments: number
+    total_segments: number;
+    percent_visited: number;
 }
 
 export interface AllActivitiesSummary {

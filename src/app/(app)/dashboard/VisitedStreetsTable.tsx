@@ -1,67 +1,109 @@
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import {PlaceSummary} from "@/src/services/allActivitiesStats";
 import * as React from "react";
 import useSWR from "swr";
-import {getStreetsForCity} from "@/src/services/streets";
-
+import {DataGrid, GridColDef, GridSortModel} from "@mui/x-data-grid";
+import {Checkbox, FormControlLabel, Stack} from "@mui/material";
+import {useState} from "react";
+import {PageResult, visitedStreetsForCityFetcher} from "@/src/services/activities";
+import ErrorMessage from "@/src/components/ErrorMessage";
 
 export function isComplete(item: PlaceSummary) {
     return item.total_segments === item.visited_segments;
 }
 
 interface VisitedStreetsTableProps {
-    osm: string;
+    cityId: string;
 }
 
-export default function VisitedStreetsTable({osm}: VisitedStreetsTableProps) {
-    const {data, isLoading} = useSWR(
-        ['getStreetsForCity', osm],
-        () => getStreetsForCity(osm),
-        {keepPreviousData: false},
+export default function VisitedStreetsTable({cityId}: VisitedStreetsTableProps) {
+    const [page, setPage] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
+    const [sortModel, setSortModel] = useState<GridSortModel>([
+        {field: 'name', sort: 'desc'},
+    ]);
+    const [hideCompleted, setHideCompleted] = useState(false);
+
+    const sortField = sortModel[0]?.field ?? 'name';
+    const sortDirection = sortModel[0]?.sort ?? 'desc';
+
+    const {data, isLoading, error} = useSWR<PageResult>(
+        ['userCitiesFetcher', page, pageSize, sortField, sortDirection, hideCompleted, cityId],
+        () => visitedStreetsForCityFetcher(page, pageSize, sortField, sortDirection, {hideCompleted, cityId}),
+        {keepPreviousData: true},
     );
-    const completedCount = data?.filter(isComplete).length;
-    const sortedItems = data ? data.sort((a: PlaceSummary, b: PlaceSummary) => {
-        return a.total_segments / a.visited_segments - b.total_segments / b.visited_segments
-    }) : [];
+
+    if (error) {
+        return <ErrorMessage message="Failed to load streets data."/>;
+    }
+
+    const columns: GridColDef[] = [
+        {
+            field: 'name',
+            headerName: 'Name',
+            width: 300,
+            renderCell: ({row}) =>
+                row.name ?? 'Unknown'
+        },
+
+        {
+            field: 'total_segments',
+            headerName: 'Segments',
+            sortable: true,
+            width: 120,
+            renderCell:
+                ({row}) => row.total_segments
+        },
+        {
+            field: 'progress',
+            headerName: '%',
+            sortable: true,
+            width: 100,
+            renderCell:
+                ({row}) => (
+                    row.total_segments > 0 && <span>{Math.round(row.progress)}%</span>
+                )
+        },
+    ];
+
+    const rows = data?.rows
+    const rowCount = data?.total || 0;
+
     return (
-        <TableContainer component={Paper}>
-            <Table sx={{minWidth: 350}} size="small" aria-label="a dense table">
-                <TableHead>
-                    <TableRow>
-                        <TableCell>
-                            Visited Streets
-                        </TableCell>
-                        <TableCell align="right">
-                            {completedCount} / {data?.length}
-                        </TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {sortedItems.map((item: PlaceSummary, i: number) => {
-                            const hasValidSegments = item.total_segments != null && item.total_segments > 0;
-                            const percent = hasValidSegments ? (item.visited_segments / item.total_segments) * 100 : 0;
-                            console.log('item', item, hasValidSegments, percent);
-                            return <TableRow
-                                key={`${item.name ?? "unnamed"}-${i}`}
-                                sx={{'&:last-child td, &:last-child th': {border: 0}}}
-                            >
-                                <TableCell component="th" scope="row">
-                                    {item.name ?? "Unnamed"}
-                                </TableCell>
-                                <TableCell align="right">
-                                    {hasValidSegments ? `${Math.round(percent)}%` : "—"}
-                                </TableCell>
-                            </TableRow>
-                        }
-                    )}
-                </TableBody>
-            </Table>
-        </TableContainer>
+        <Paper sx={{height: 700, width: '100%', p: 1}}>
+            <Stack direction="row" spacing={2} sx={{mb: 1, px: 1}}>
+                <FormControlLabel
+                    control={
+                        <Checkbox
+                            checked={hideCompleted}
+                            onChange={(e) => {
+                                setHideCompleted(e.target.checked);
+                                setPage(0);
+                            }}
+                        />
+                    }
+                    label="Hide completed streets"
+                />
+            </Stack>
+            <DataGrid
+                columns={columns}
+                rows={rows}
+                rowCount={rowCount}
+                pageSizeOptions={[10]}
+                paginationModel={{page, pageSize}}
+                onPaginationModelChange={(model) => {
+                    setPage(model.page);
+                    setPageSize(model.pageSize);
+                }}
+                onSortModelChange={(model) => {
+                    setSortModel(model);
+                    setPage(0);
+                }}
+                paginationMode="server"
+                loading={isLoading}
+                pagination
+                disableRowSelectionOnClick
+            />
+        </Paper>
     );
 }

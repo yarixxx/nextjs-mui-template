@@ -1,7 +1,7 @@
 import {createClient} from "@/src/lib/supabase/client";
 import {SortDirection} from "@mui/material";
-import {Feature, FeatureCollection, GeoJsonProperties, Geometry} from "geojson";
-import {buildAiSummaryInput, fileToGpx} from "@/src/util/converters";
+import {FeatureCollection, Geometry} from "geojson";
+import {buildAiSummaryInput} from "@/src/util/converters";
 import {generateActivitySummary} from "@/src/services/ai";
 
 export interface NamedFeatureCollection extends FeatureCollection {
@@ -58,7 +58,7 @@ export type StatsResults = {
 
 export async function getUserActivitiesShape() {
     const supabase = createClient();
-    const { data, error } = await supabase.rpc('get_user_activities_shapes')
+    const {data, error} = await supabase.rpc('get_user_activities_shapes')
 
     if (error) {
         console.error(error);
@@ -163,67 +163,6 @@ export async function getParkSegmentsShape(p_park_id: string): Promise<FeatureCo
     return data;
 }
 
-
-export async function uploadActivityAction(activities: Feature<Geometry, GeoJsonProperties>[]): Promise<string[]> {
-    const p_activities = activities.map((act) => {
-        return {...act, type: act.properties!['type'], time: act.properties!['time'], name: act.properties!['name']}
-    });
-    const supabase = await createClient();
-    const {data, error} = await supabase.rpc('insert_user_activities_bulk', {p_activities});
-    if (error) {
-        console.error(error);
-        throw error;
-    } else {
-        if (data) {
-            console.info(`Saved ${data.length} activities.`);
-        } else {
-            console.info('Not saved activities.');
-        }
-    }
-    return data.map((activity: { id: string; }) => activity.id);
-}
-
-export async function saveVisitedSegments(newSegments: { user_id: string, activity_id: string, osm: string }[]) {
-    const supabase = createClient();
-    const {data: insertedRows, error: insertError} = await supabase.from('my_visited_segments')
-        .upsert(newSegments, {onConflict: 'user_id,osm', ignoreDuplicates: true}).select();
-    if (insertError) {
-        console.error('Supabase insert error:', insertError);
-    }
-
-    return insertedRows?.length;
-}
-
-export async function claimCities(my_activity_id: string) {
-    const supabase = await createClient();
-    const {data, error} = await supabase.rpc('claim_cities', {my_activity_id});
-    if (error) {
-        console.error(error);
-        throw error;
-    } else {
-        console.info(`Claimed ${data} cities.`);
-    }
-    return data;
-}
-
-export async function claimSegments(activity_id: string) {
-    const segments = await findVisitedSegments(activity_id);
-    console.info(`Found ${segments.length} segments.`);
-    return await saveVisitedSegments(segments) || 0;
-}
-
-export async function claimParks(my_activity_id: string) {
-    const supabase = await createClient();
-    const {data, error} = await supabase.rpc('claim_parks', {my_activity_id});
-    if (error) {
-        console.error(error);
-        throw error;
-    } else {
-        console.info(`Claimed ${data} parks.`);
-    }
-    return data;
-}
-
 export async function deleteActivity(id: string) {
     const supabase = await createClient();
     const {data: {user}} = await supabase.auth.getUser();
@@ -249,16 +188,36 @@ export async function deleteActivity(id: string) {
 
 export async function visitedCitiesFetcher(
     page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', completionFilter: CompletionFilter = 'all'
+    sortField = 'name', sortDirection: SortDirection = 'asc'
 ) {
-    return pagedTableFetcher("my_visited_cities_short", page, pageSize, sortField, sortDirection, completionFilter);
+    return pagedTableFetcher("my_visited_cities_short", page, pageSize, sortField, sortDirection);
+}
+
+export async function visitedStreetsForCityFetcher(
+    page: number, pageSize: number,
+    sortField = 'name', sortDirection: SortDirection = 'asc', segmentsFilter: { hideCompleted?: boolean, cityId: string }) {
+    console.log('segmentsFilter', segmentsFilter.cityId);
+    const data = await pagedTableFetcher("city_streets_progress", page, pageSize, sortField, sortDirection, segmentsFilter);
+    console.log('visitedStreetsForCityFetcher', data);
+    return data;
 }
 
 export async function visitedParksFetcher(
     page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', completionFilter: CompletionFilter = 'all'
+    sortField = 'name', sortDirection: SortDirection = 'asc'
 ) {
-    return pagedTableFetcher("my_visited_parks_full", page, pageSize, sortField, sortDirection, completionFilter);
+    return pagedTableFetcher("my_visited_parks_full", page, pageSize, sortField, sortDirection);
+}
+
+export interface CitySegmentProgress {
+    id: string;
+    osm: string;
+    name: string;
+    area_acres: number;
+    user_id: string;
+    visited_segments: number;
+    total_segments: number;
+    progress: number;
 }
 
 export async function userCitiesFetcher(
@@ -266,7 +225,7 @@ export async function userCitiesFetcher(
     pageSize: number,
     sortField = 'name',
     sortDirection: SortDirection = 'asc'
-) {
+): Promise<PageResult<CitySegmentProgress>> {
     return pagedTableFetcher(
         "cities_segment_progress",
         page,
@@ -281,7 +240,7 @@ export async function userParksFetcher(
     pageSize: number,
     sortField = 'name',
     sortDirection: SortDirection = 'asc',
-    segmentsFilter: {hideNoSegments: boolean, hideCompleted: boolean}
+    segmentsFilter: { hideNoSegments?: boolean, hideCompleted?: boolean, osm?: string }
 ) {
     return pagedTableFetcher(
         "park_segment_progress",
@@ -296,10 +255,10 @@ export async function userParksFetcher(
 
 export async function visitedStreetsWithSegmentsFetcher(
     page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', completionFilter: CompletionFilter = 'all'
+    sortField = 'name', sortDirection: SortDirection = 'asc'
 ) {
     const actualSortField = sortField === 'progress' ? 'segment_count' : sortField;
-    return pagedTableFetcher("my_visited_streets_short", page, pageSize, actualSortField, sortDirection, completionFilter);
+    return pagedTableFetcher("my_visited_streets_short", page, pageSize, actualSortField, sortDirection);
 }
 
 export async function findVisitedSegments(activityId: string) {
@@ -317,14 +276,14 @@ export async function findVisitedSegments(activityId: string) {
         });
 }
 
-async function pagedTableFetcher(
+async function pagedTableFetcher<T>(
     table: string,
     page: number,
     pageSize: number,
     sortField = 'name',
     sortDirection: SortDirection = 'asc',
-    segmentsFilter?: {hideNoSegments: boolean, hideCompleted: boolean}
-): Promise<PageResult> {
+    segmentsFilter?: { hideNoSegments?: boolean, hideCompleted?: boolean, cityId?: string }
+): Promise<PageResult<T>> {
     const supabase = createClient();
     const {data: {user}} = await supabase.auth.getUser();
     if (!user) {
@@ -340,6 +299,10 @@ async function pagedTableFetcher(
 
     if (segmentsFilter?.hideCompleted) {
         query = query.neq('progress', 100);
+    }
+
+    if (segmentsFilter?.cityId) {
+        query = query.eq('city_id', segmentsFilter.cityId);
     }
 
     const {data, count, error} = await query

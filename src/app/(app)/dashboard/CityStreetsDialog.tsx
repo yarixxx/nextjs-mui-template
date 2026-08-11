@@ -13,10 +13,11 @@ import VisitedStreetsTable from "@/src/app/(app)/dashboard/VisitedStreetsTable";
 
 type CityStreetsDialogDialogProps = {
     label: string
-    osm: string
+    name: string
+    cityId: string
 };
 
-export function CityStreetsDialog({label, osm}: CityStreetsDialogDialogProps) {
+export function CityStreetsDialog({label, name, cityId}: CityStreetsDialogDialogProps) {
     const [open, setOpen] = useState(false);
 
     function handleClickOpen() {
@@ -35,10 +36,10 @@ export function CityStreetsDialog({label, osm}: CityStreetsDialogDialogProps) {
             aria-labelledby="scroll-dialog-title"
             aria-describedby="scroll-dialog-description"
         >
-            <DialogTitle id="scroll-dialog-title">All Visited streets in {label}</DialogTitle>
+            <DialogTitle id="scroll-dialog-title">All Visited streets in {name}</DialogTitle>
             <DialogContent dividers={true}>
                 <List dense disablePadding>
-                    <VisitedStreetsTable osm={osm}/>
+                    <VisitedStreetsTable cityId={cityId}/>
                 </List>
             </DialogContent>
             <DialogActions>
