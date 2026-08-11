@@ -7,7 +7,6 @@ import {Paper,} from "@mui/material";
 import ErrorMessage from "@/src/components/ErrorMessage";
 import {PageResult, userCitiesFetcher,} from "@/src/services/activities";
 import Button from "@mui/material/Button";
-import {ParkTrailsDialog} from "@/src/app/(app)/dashboard/ParkTrailsDialog";
 import {CityMapDialog} from "@/src/app/(app)/dashboard/cities/CityMapDialog";
 import {CityStreetsDialog} from "@/src/app/(app)/dashboard/CityStreetsDialog";
 

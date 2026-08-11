@@ -40,14 +40,6 @@ function segmentsStyle(feature: Feature): PathOptions {
         : { color: '#9ca3af', weight: 2, opacity: 0.6 };
 }
 
-const boxStyle = {
-    height: "100%",
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-}
-
 export default function MapComponent({location, activities, parks, cities, segments}: MapComponentProps) {
 
     const onEachCity = useCallback((feature: Feature, layer: Layer) => {
