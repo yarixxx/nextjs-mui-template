@@ -1,6 +1,6 @@
 "use server";
 
-import {Feature, FeatureCollection, GeoJsonProperties, Geometry} from "geojson";
+import {Feature, FeatureCollection} from "geojson";
 import {createClient} from "@/src/lib/supabase/server";
 
 export interface UploadGpxStats {

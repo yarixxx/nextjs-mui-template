@@ -7,7 +7,7 @@ import {
     CardContent,
     TextField,
     Stack,
-    Alert, Link,
+    Alert
 } from "@mui/material";
 import {createClient} from "@/src/lib/supabase/client";
 import NextLink from "next/link";
