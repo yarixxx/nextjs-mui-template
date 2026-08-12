@@ -27,7 +27,7 @@ export function ActivityMapDialog({activityId, open, onClose}: ActivityMapDialog
                 getActivityCities(activityId!),
             ]);
 
-            return {
+            return activity && {
                 activities: convertToGeoJson(activity),
                 parks: parks ? convertToGeoJson(parks) : undefined,
                 cities: cities ? convertToGeoJson(cities) : undefined,

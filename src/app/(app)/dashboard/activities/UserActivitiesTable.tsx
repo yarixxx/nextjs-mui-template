@@ -56,16 +56,16 @@ export default function UserActivitiesTable() {
             renderCell: ({row}) =>
                 row.length_m && `${(row.length_m / 1000).toFixed(2)} km`,
         },
-        {
-            field: 'stats',
-            headerName: 'Show stats',
-            sortable: false,
-            width: 175,
-            renderCell:
-                ({}) => {
-                    return <Button>Show stats</Button>
-                }
-        },
+        // {
+        //     field: 'stats',
+        //     headerName: 'Show stats',
+        //     sortable: false,
+        //     width: 175,
+        //     renderCell:
+        //         ({}) => {
+        //             return <Button>Show stats</Button>
+        //         }
+        // },
         {
             field: 'summary',
             headerName: 'Show summary',

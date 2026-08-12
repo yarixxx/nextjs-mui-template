@@ -21,6 +21,8 @@ export interface UserActivity {
     /** Simplified version of `geometry`, set by trigger */
     simplified_geometry: Geometry | null;
 
+    geometry: Geometry | null;
+
     /** When the activity occurred */
     activity_date: string | null; // ISO timestamp string
 
