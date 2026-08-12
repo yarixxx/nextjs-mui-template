@@ -6,7 +6,7 @@ import NextLink from 'next/link';
 
 export function CreateAccountDialog() {
     const [open, setOpen] = useState(false);
-    const {isAnonymous, user} = useAuth();
+    const {isAnonymous} = useAuth();
 
     function handleClickOpen() {
         setOpen(true);

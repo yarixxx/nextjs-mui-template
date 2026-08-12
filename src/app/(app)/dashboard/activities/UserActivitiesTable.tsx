@@ -62,7 +62,7 @@ export default function UserActivitiesTable() {
             sortable: false,
             width: 175,
             renderCell:
-                ({row}) => {
+                ({}) => {
                     return <Button>Show stats</Button>
                 }
         },

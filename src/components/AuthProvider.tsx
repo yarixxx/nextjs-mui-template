@@ -25,14 +25,6 @@ export default function AuthProvider({children}: { children: React.ReactNode; })
     const [ready, setReady] = useState(false);
     const [user, setUser] = useState<User | null>(null);
 
-    async function resetAuth() {
-        const supabase = await createClient();
-
-        await supabase.auth.signOut();
-
-        await supabase.auth.signInAnonymously();
-    }
-
     useEffect(() => {
         const supabase = createClient();
 

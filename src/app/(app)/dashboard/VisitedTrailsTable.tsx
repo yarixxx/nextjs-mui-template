@@ -6,8 +6,6 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import {PlaceSummary} from "@/src/services/allActivitiesStats";
-import {Button} from "@mui/material";
-import {ParkTrailsDialog} from "@/src/app/(app)/dashboard/ParkTrailsDialog";
 import * as React from "react";
 import useSWR from "swr";
 import {getTrailsForPark} from "@/src/services/streets";
@@ -22,7 +20,6 @@ interface VisitedTrailsTableProps {
 }
 
 export default function VisitedTrailsTable({osm}: VisitedTrailsTableProps) {
-
     const {data, isLoading} = useSWR(
         ['getTrailsForPark', osm],
         () => getTrailsForPark(osm),
@@ -39,7 +36,7 @@ export default function VisitedTrailsTable({osm}: VisitedTrailsTableProps) {
                 <TableHead>
                     <TableRow>
                         <TableCell>
-                            Visited Trails
+                            Visited Trails {isLoading && 'Loading...'}
                         </TableCell>
                         <TableCell align="right">
                             {completedCount} / {data?.length} / {totalSegments}

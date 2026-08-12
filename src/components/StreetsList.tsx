@@ -86,7 +86,7 @@ function LocationAccordion({group, streets}: LocationGroup) {
 export default function StreetsList({data}: GroupedListProps) {
     return (
         <Box>
-            {data.map((locationGroup, i) => (
+            {data.map((locationGroup) => (
                 <LocationAccordion
                     key={locationGroup.group}
                     {...locationGroup}/>

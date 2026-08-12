@@ -23,7 +23,7 @@ export default function SignupForm() {
     async function signUpEmail() {
         setMessage("");
 
-        const {data, error} = await supabase.auth.updateUser({
+        const {error} = await supabase.auth.updateUser({
             email,
             password,
             data: {nickname},

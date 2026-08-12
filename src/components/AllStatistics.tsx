@@ -1,4 +1,4 @@
-import {Card, CardContent, Typography, Box, LinearProgress, Stack, Divider} from "@mui/material";
+import {Card, CardContent, Typography, Box, LinearProgress, Stack} from "@mui/material";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import AltRouteIcon from "@mui/icons-material/AltRoute";
 import SignpostIcon from "@mui/icons-material/Signpost";

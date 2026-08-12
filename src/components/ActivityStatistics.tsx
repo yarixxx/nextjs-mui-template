@@ -1,4 +1,4 @@
-import {Card, CardContent, Chip, Stack, Typography, LinearProgress, Box, Divider, Collapse, Link} from "@mui/material";
+import {Card, CardContent, Chip, Stack, Typography, Box, Collapse, Link} from "@mui/material";
 import LocationCityIcon from "@mui/icons-material/LocationCity";
 import ParkIcon from "@mui/icons-material/Park";
 import SignpostIcon from "@mui/icons-material/Signpost";

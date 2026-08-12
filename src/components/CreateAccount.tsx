@@ -1,4 +1,4 @@
-import {Button, Card, CardContent, Typography} from "@mui/material";
+import {Card, CardContent} from "@mui/material";
 import * as React from "react";
 import SignupForm from "@/src/components/auth/SignupForm";
 

@@ -10,7 +10,7 @@ export interface UploadGpxStats {
     totalSegments: number
 }
 
-export async function uploadActivityAction(activities: Feature<Geometry, GeoJsonProperties>[]): Promise<string[]> {
+export async function uploadActivityAction(activities: Feature[]): Promise<string[]> {
     console.log('uploadActivityAction', activities);
     const p_activities = activities.map((act) => {
         return {...act, type: act.properties!['type'], time: act.properties!['time'], name: act.properties!['name']}
@@ -48,9 +48,9 @@ export async function claimAchievements(allIds: string[]) {
     return {allIds, totalCities, totalParks, totalSegments};
 }
 
-export async function uploadGpxActivities(activities: FeatureCollection<Geometry, GeoJsonProperties>[]): Promise<UploadGpxStats> {
+export async function uploadGpxActivities(activities: FeatureCollection[]): Promise<UploadGpxStats> {
     const idLists = await Promise.all(
-        activities.map(async (activity, i) => {
+        activities.map(async (activity) => {
             try {
                 return await uploadActivityAction(activity.features);
             } catch (err) {
