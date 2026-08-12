@@ -54,8 +54,8 @@ export default function VisitedParksTable({filter}: VisitedParksTableProps) {
     const sortField = sortModel[0]?.field ?? 'name';
     const sortDirection = sortModel[0]?.sort ?? 'asc';
     const {data, isLoading, error} = useSWR(
-        ['visitedParksFetcher', page, pageSize, sortField, sortDirection, completionFilter],
-        () => visitedParksFetcher(page, pageSize, sortField, sortDirection, completionFilter),
+        ['visitedParksFetcher', page, pageSize, sortField, sortDirection],
+        () => visitedParksFetcher(page, pageSize, sortField, sortDirection),
         {keepPreviousData: true},
     );
 

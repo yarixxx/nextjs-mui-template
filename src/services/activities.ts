@@ -177,30 +177,33 @@ export async function deleteActivity(id: string) {
     }
 }
 
-export async function visitedCitiesFetcher(
-    page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc'
-) {
-    return pagedTableFetcher("my_visited_cities_short", page, pageSize, sortField, sortDirection);
+interface CityStreetsProgress {
+    /** Concatenation of city osm id and street name, e.g. "12345:Main Street" */
+    id: string;
+    /** References my_cities.id */
+    city_id: number;
+    /** Street name */
+    name: string;
+    /** Current authenticated user's id (auth.uid()); null if not authenticated */
+    user_id: string | null;
+    /** Distinct count of segments the user has visited for this street */
+    visited_segments: number;
+    /** Total distinct segments that make up this street in this city */
+    total_segments: number;
+    /** Percentage of segments visited (0-100) */
+    progress: number;
 }
 
 export async function visitedStreetsForCityFetcher(
-    page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc', segmentsFilter: {
+    page: number,
+    pageSize: number,
+    sortField = 'name',
+    sortDirection: SortDirection = 'asc',
+    segmentsFilter: {
         hideCompleted?: boolean,
         cityId: string
     }) {
-    console.log('segmentsFilter', segmentsFilter.cityId);
-    const data = await pagedTableFetcher("city_streets_progress", page, pageSize, sortField, sortDirection, segmentsFilter);
-    console.log('visitedStreetsForCityFetcher', data);
-    return data;
-}
-
-export async function visitedParksFetcher(
-    page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc'
-) {
-    return pagedTableFetcher("my_visited_parks_full", page, pageSize, sortField, sortDirection);
+    return await pagedTableFetcher<CityStreetsProgress>("city_streets_progress", page, pageSize, sortField, sortDirection, segmentsFilter);
 }
 
 export interface CitySegmentProgress {
@@ -229,6 +232,25 @@ export async function userCitiesFetcher(
     );
 }
 
+interface ParkSegmentProgress {
+    /** References my_parks.id */
+    id: string;
+    /** OpenStreetMap id for the park */
+    osm: string;
+    /** Park name */
+    name: string;
+    /** Park area in acres */
+    area_acres: number;
+    /** Current authenticated user's id (auth.uid()); null if not authenticated */
+    user_id: string | null;
+    /** Distinct count of segments the user has visited within this park */
+    visited_segments: number;
+    /** Total segments belonging to this park (my_parks.segments_count) */
+    total_segments: number;
+    /** Percentage of segments visited (0-100) */
+    progress: number;
+}
+
 export async function userParksFetcher(
     page: number,
     pageSize: number,
@@ -236,7 +258,7 @@ export async function userParksFetcher(
     sortDirection: SortDirection = 'asc',
     segmentsFilter: { hideNoSegments?: boolean, hideCompleted?: boolean, osm?: string }
 ) {
-    return pagedTableFetcher(
+    return pagedTableFetcher<ParkSegmentProgress>(
         "park_segment_progress",
         page,
         pageSize,
@@ -244,15 +266,6 @@ export async function userParksFetcher(
         sortDirection,
         segmentsFilter,
     );
-}
-
-
-export async function visitedStreetsWithSegmentsFetcher(
-    page: number, pageSize: number,
-    sortField = 'name', sortDirection: SortDirection = 'asc'
-) {
-    const actualSortField = sortField === 'progress' ? 'segment_count' : sortField;
-    return pagedTableFetcher("my_visited_streets_short", page, pageSize, actualSortField, sortDirection);
 }
 
 async function pagedTableFetcher<T>(
@@ -284,8 +297,6 @@ async function pagedTableFetcher<T>(
         query = query.eq('city_id', segmentsFilter.cityId);
     }
 
-    console.log('sortField', sortField);
-
     const {data, count, error} = await query
         .order(sortField, {ascending: sortDirection === 'asc'})
         .eq('user_id', user!.id)
@@ -296,39 +307,6 @@ async function pagedTableFetcher<T>(
         throw new Error(`Failed to fetch ${table}: ${error.message}`);
     }
     return {rows: data ?? [], total: count ?? 0};
-}
-
-export async function activitiesFetcher(
-    page: number,
-    pageSize: number,
-    sortField = 'name',
-    sortDirection: SortDirection = 'asc'): Promise<PageResult> {
-    return pagedTableFetcher("my_activities_full", page, pageSize, sortField, sortDirection);
-}
-
-export async function activitiesFetcherShort(
-    page: number,
-    pageSize: number,
-    sortField = 'name',
-    sortDirection: SortDirection = 'asc'): Promise<PageResult> {
-    return pagedTableFetcher("my_activities_short", page, pageSize, sortField, sortDirection);
-}
-
-export interface UserActivity {
-    id: string;
-    user_id: string | null;
-    properties: Record<string, unknown> | null;
-    geometry: GeoJSON.Geometry;
-    geom_hash: string | null;
-    created_at: string | null;
-    simplified_geometry: GeoJSON.Geometry | null;
-    buffer_geometry: GeoJSON.Geometry | null;
-    activity_date: string | null;
-    activity_type: string | null;
-    name: string;
-    length_m: number | null;
-    ai_summary: string | null;
-    ai_summary_generated_at: string | null;
 }
 
 export async function userActivitiesFetcher(
