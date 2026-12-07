@@ -36,6 +36,12 @@ export default function AppHeader() {
                 </Button>
                 <Button
                     color="inherit"
+                    onClick={() => router.push('/dashboard/map')}
+                >
+                    Map
+                </Button>
+                <Button
+                    color="inherit"
                     onClick={() => router.push('/dashboard/parks')}
                 >
                     Parks

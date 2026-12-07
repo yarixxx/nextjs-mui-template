@@ -3,8 +3,8 @@ import {createClient} from "@/src/lib/supabase/server";
 
 export async function getActivityParks(activity_id: string): Promise<FeatureCollection> {
     const supabase = await createClient();
-    const {data, error} = await supabase.rpc("get_visited_parks", {
-        activity_id,
+    const {data, error} = await supabase.rpc("get_activity_parks", {
+        my_activity_id: activity_id,
     });
 
     if (error) {
@@ -17,8 +17,8 @@ export async function getActivityParks(activity_id: string): Promise<FeatureColl
 
 export async function getActivityCities(activity_id: string): Promise<FeatureCollection> {
     const supabase = await createClient();
-    const {data, error} = await supabase.rpc("get_visited_cities", {
-        activity_id,
+    const {data, error} = await supabase.rpc("get_activity_cities", {
+        my_activity_id: activity_id,
     });
 
     if (error) {

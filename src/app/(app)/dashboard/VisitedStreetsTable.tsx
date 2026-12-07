@@ -25,8 +25,10 @@ export default function VisitedStreetsTable({cityId}: VisitedStreetsTableProps) 
     const {data, isLoading, error} = useSWR<PageResult>(
         ['userCitiesFetcher', page, pageSize, sortField, sortDirection, hideCompleted, cityId],
         () => visitedStreetsForCityFetcher(page, pageSize, sortField, sortDirection, {hideCompleted, cityId}),
-        {keepPreviousData: true},
+        {keepPreviousData: true, revalidateOnFocus: false},
     );
+
+    console.log('visitedStreetsForCityFetcher', data);
 
     if (error) {
         return <ErrorMessage message="Failed to load streets data."/>;
@@ -40,7 +42,6 @@ export default function VisitedStreetsTable({cityId}: VisitedStreetsTableProps) 
             renderCell: ({row}) =>
                 row.name ?? 'Unknown'
         },
-
         {
             field: 'total_segments',
             headerName: 'Segments',

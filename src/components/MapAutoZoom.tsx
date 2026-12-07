@@ -15,24 +15,28 @@ export function MapAutoZoom({activities, cities, parks}: MapAutoZoomProps) {
     useEffect(() => {
             const bounds = L.latLngBounds([]);
 
-            if (activities) {
+            if (activities?.features?.length) {
                 const layer = L.geoJSON(activities);
                 bounds.extend(layer.getBounds());
             }
-            if (cities) {
+            if (cities?.features.length) {
                 const layer = L.geoJSON(cities);
                 bounds.extend(layer.getBounds());
             }
-            if (parks) {
+            if (parks?.features.length) {
                 const layer = L.geoJSON(parks);
                 bounds.extend(layer.getBounds());
             }
-
             if (bounds.isValid()) {
-                map.fitBounds(bounds, {
-                    padding: [24, 25],
-                    maxZoom: 17
-                });
+
+               if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
+                    map.setView(bounds.getCenter(), 16);
+                } else {
+                    map.fitBounds(bounds, {
+                        padding: [18, 15],
+                        maxZoom: 16,
+                    });
+                }
             }
 
         },

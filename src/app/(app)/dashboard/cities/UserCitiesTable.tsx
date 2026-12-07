@@ -9,11 +9,13 @@ import {CitySegmentProgress, userCitiesFetcher,} from "@/src/services/activities
 import Button from "@mui/material/Button";
 import {CityMapDialog} from "@/src/app/(app)/dashboard/cities/CityMapDialog";
 import {CityStreetsDialog} from "@/src/app/(app)/dashboard/CityStreetsDialog";
+import UploadActivity from "@/src/components/UploadActivity";
 
 interface CityProps {
     id: string
     name: string
     osm: string
+    cityId: string
     total_segments: number
     progress: number
     area_acres: number
@@ -37,14 +39,15 @@ export default function UserCitiesTable() {
     const sortField = sortModel[0]?.field ?? 'progress';
     const sortDirection: SortDirection = sortModel[0]?.sort ?? 'desc';
 
-    const {data, isLoading, error} = useSWR(
+    const {data, isLoading, error, mutate} = useSWR(
         ['userCitiesFetcher', page, pageSize, sortField, sortDirection],
         () => userCitiesFetcher(page, pageSize, sortField, sortDirection),
-        {keepPreviousData: true},
+        {keepPreviousData: true, revalidateOnFocus: false},
     );
 
     if (error) {
-        return <ErrorMessage message="Failed to load parks data."/>;
+        console.error('Error fetching cities data:', error);
+        return <ErrorMessage message="Failed to load cities data."/>;
     }
 
     const columns: GridColDef<CitySegmentProgress>[] = [
@@ -78,7 +81,7 @@ export default function UserCitiesTable() {
             sortable: false,
             width: 150,
             renderCell:
-                ({row}) => <ShowCityCell {...row}/>
+                ({row}) => <ShowCityCell cityId={row.city_id} {...row}/>
         },
         {
             field: 'trailsList',
@@ -98,26 +101,34 @@ export default function UserCitiesTable() {
     const rowCount = data?.total || 0;
 
     return (
-        <Paper sx={{height: 700, width: '100%', p: 1}}>
-            <DataGrid<CitySegmentProgress>
-                columns={columns}
-                rows={rows}
-                rowCount={rowCount}
-                pageSizeOptions={[10]}
-                paginationModel={{page, pageSize}}
-                onPaginationModelChange={(model) => {
-                    setPage(model.page);
-                    setPageSize(model.pageSize);
-                }}
-                onSortModelChange={(model) => {
-                    setSortModel(model);
-                    setPage(0);
-                }}
-                paginationMode="server"
-                loading={isLoading}
-                pagination
-                disableRowSelectionOnClick
+        <>
+            <UploadActivity
+                label="Upload Activities"
+                multiple={true}
+                sx={{}}
+                callback={() => mutate()}
             />
-        </Paper>
+            <Paper sx={{height: 700, width: '100%', p: 1}}>
+                <DataGrid<CitySegmentProgress>
+                    columns={columns}
+                    rows={rows}
+                    rowCount={rowCount}
+                    pageSizeOptions={[10]}
+                    paginationModel={{page, pageSize}}
+                    onPaginationModelChange={(model) => {
+                        setPage(model.page);
+                        setPageSize(model.pageSize);
+                    }}
+                    onSortModelChange={(model) => {
+                        setSortModel(model);
+                        setPage(0);
+                    }}
+                    paginationMode="server"
+                    loading={isLoading}
+                    pagination
+                    disableRowSelectionOnClick
+                />
+            </Paper>
+        </>
     );
 }

@@ -1,23 +1,35 @@
 import ExploreClient from "./ExploreClient";
 import {getAllVisitedCitiesShapes, getAllVisitedParksShapes, getAllActivitiesShapes} from "@/src/services/allFeatures";
-import {getAllActivitySummary} from "@/src/services/allActivitiesStats";
+import {AllActivitiesSummary, getAllActivitySummary} from "@/src/services/allActivitiesStats";
+
+function getValue<FeatureCollection>(result: PromiseSettledResult<FeatureCollection>): FeatureCollection {
+    if (result.status === "fulfilled") {
+        return result.value;
+    }
+    console.error("Failed to fetch shape feature:", result.reason);
+    return {} as FeatureCollection;
+}
 
 export default async function Page() {
-    console.time('shapes');
-    const [activities, cities, parks] = await Promise.all([
+    const [activities, cities, parks] = await Promise.allSettled([
         getAllActivitiesShapes(),
         getAllVisitedCitiesShapes(),
         getAllVisitedParksShapes(),
     ]);
-    console.timeEnd('shapes');
 
-    console.time('stats');
-    const stats = await getAllActivitySummary();
-    console.timeEnd('stats');
+    let stats: AllActivitiesSummary | null = null;
+    let statsError = false;
+    try {
+        stats = await getAllActivitySummary();
+    } catch (error) {
+        console.error("Failed to fetch activity summary:", error);
+        statsError = true;
+    }
 
     return <ExploreClient
         stats={stats}
-        activities={activities}
-        cities={cities}
-        parks={parks}/>
+        statsError={statsError}
+        activities={getValue(activities)}
+        cities={getValue(cities)}
+        parks={getValue(parks)}/>
 }

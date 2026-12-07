@@ -26,11 +26,11 @@ export default function SampleCard({sample}: {sample: Sample}) {
     const router = useRouter();
     const [loading, setLoading] = React.useState(false);
     const [open, setOpen] = useState(false);
+    const [message, setMessage] = useState('');
 
     async function analyzeSample() {
         const file = await loadSample(sample.file);
         const collections = await filesToFeatureCollection([file]);
-        console.log('analyzeSample', collections);
         return await uploadGpxActivities(collections)
     }
 
@@ -52,9 +52,11 @@ export default function SampleCard({sample}: {sample: Sample}) {
                                 const id = allIds[0];
                                 router.push(`/welcome/preview/${id}`);
                             } else {
+                                setMessage('It looks like someone already used this sample');
                                 setOpen(true);
                             }
                         } catch (e) {
+                            setMessage('Unknown error');
                             setOpen(true);
                             console.error(e);
                         } finally {
@@ -65,7 +67,7 @@ export default function SampleCard({sample}: {sample: Sample}) {
                     {loading ? "Analyzing..." : "Analyze"}
                 </Button>
                 <InfoDialog
-                    message="It looks like someone alrady uploaded this sample"
+                    message={message}
                     title="Cannot upload file"
                     open={open}
                     onClose={() => {

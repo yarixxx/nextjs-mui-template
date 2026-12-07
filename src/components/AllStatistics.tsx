@@ -37,6 +37,7 @@ function CompletionList({
     items: (PlaceSummary | StreetSummary)[];
     completedCount: number;
 }) {
+    console.log('items', items);
     return (
         <Box sx={{pt: 1, mt: 0.5, borderTop: "1px solid", borderColor: "divider"}}>
             <Box sx={{display: "flex", alignItems: "center", gap: 1, mb: 0.5}}>

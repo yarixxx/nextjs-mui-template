@@ -5,6 +5,9 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import DeleteIcon from "@mui/icons-material/Delete";
 import {mutate as mutateGlobal} from "swr";
 import {deleteActivity} from "@/src/services/activities";
 
@@ -37,15 +40,17 @@ export default function DeleteActivityButton({
 
     return (
         <>
-            <Button
-                onClick={() => setOpen(true)}
-                variant="outlined"
-                color="error"
-                size="small"
-                disabled={isDeleting}
-            >
-                Delete
-            </Button>
+            <Tooltip title="Delete activity">
+                <IconButton
+                    onClick={() => setOpen(true)}
+                    color="error"
+                    size="small"
+                    disabled={isDeleting}
+                    aria-label={`Delete ${activityName ?? "activity"}`}
+                >
+                    <DeleteIcon fontSize="small"/>
+                </IconButton>
+            </Tooltip>
 
             <Dialog
                 open={open}

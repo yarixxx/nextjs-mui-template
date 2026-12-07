@@ -15,7 +15,7 @@ type CityStreetsDialogDialogProps = {
     label: string
     name: string
     cityId: string
-};
+}
 
 export function CityStreetsDialog({label, name, cityId}: CityStreetsDialogDialogProps) {
     const [open, setOpen] = useState(false);

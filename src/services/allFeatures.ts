@@ -27,7 +27,7 @@ export async function getAllVisitedParksShapes(): Promise<FeatureCollection> {
 
 export async function getAllVisitedCitiesShapes(): Promise<FeatureCollection> {
     const supabase = await createClient();
-    const {data, error} = await supabase.rpc("get_all_visited_cities");
+    const {data, error} = await supabase.rpc("get_all_visited_cities_shapes");
 
     if (error) {
         console.error(error);

@@ -11,7 +11,7 @@ function isPublicPath(pathname: string) {
     );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     let response = NextResponse.next()
 
     const supabase = createServerClient(
@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
     );
 
     const { data: { user }, error } = await supabase.auth.getUser();
-    if (error) console.log('[middleware]', error.message);
+    if (error) console.error('[middleware]', error.message);
     const pathname = request.nextUrl.pathname;
     const isRealUser = !!user && !user.is_anonymous;
 

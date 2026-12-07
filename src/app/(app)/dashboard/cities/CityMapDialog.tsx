@@ -1,5 +1,6 @@
 import {
-    Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
+    Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
+    FormControlLabel, ToggleButton, ToggleButtonGroup,
 } from "@mui/material";
 import React from "react";
 import useSWR from "swr";
@@ -17,6 +18,8 @@ type ParkMapDialogProps = {
 };
 
 export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
+    const [segmentFilter, setSegmentFilter] = React.useState<"visited" | "unvisited">("unvisited");
+    const [showActivity, setShowActivity] = React.useState(true);
     const {data: cityShape, isLoading} = useSWR(
         cityId ? ['getCityShape', cityId] : null,
         () => getCityShape(cityId)
@@ -29,32 +32,47 @@ export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
 
     const {data: activitiesShape} = useSWR(
         cityId ? ['getUserActivitiesShape'] : null,
-        () => getUserActivitiesShape()
+        () => getUserActivitiesShape(),
+        {revalidateIfStale: false, revalidateOnFocus: false}
     );
 
     return <Dialog
         open={open}
         onClose={onClose}
-        fullWidth={true}
-        maxWidth="md"
+        fullScreen
         aria-labelledby="scroll-dialog-title"
         aria-describedby="scroll-dialog-description"
-        slotProps={{
-            paper: {
-                sx: {height: "80vh"}
-            }
-        }}
     >
         <DialogTitle id="scroll-dialog-title">City Map {cityShape?.name ?? 'Unknown'}</DialogTitle>
-        <DialogContent dividers={true}>
+        <DialogContent dividers={false} sx={{p: 0}}>
             {isLoading ? <CircularProgress/> : cityShape && <CityMap
                 key={cityId}
                 city={cityShape}
-                activities={activitiesShape}
+                activities={showActivity ? activitiesShape : undefined}
                 segments={segmentsShape}
+                segmentFilter={segmentFilter}
                 location={[37.38, -122.08]}/>}
         </DialogContent>
         <DialogActions>
+            <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={segmentFilter}
+                aria-label="Segment filter"
+                onChange={(_, value: "visited" | "unvisited" | null) => {
+                    if (value) setSegmentFilter(value);
+                }}
+            >
+                <ToggleButton value="visited">Visited</ToggleButton>
+                <ToggleButton value="unvisited">Unvisited</ToggleButton>
+            </ToggleButtonGroup>
+            <FormControlLabel
+                control={<Checkbox
+                    checked={showActivity}
+                    onChange={(event) => setShowActivity(event.target.checked)}
+                />}
+                label="Show activity"
+            />
             <Button onClick={onClose}>Close</Button>
         </DialogActions>
     </Dialog>

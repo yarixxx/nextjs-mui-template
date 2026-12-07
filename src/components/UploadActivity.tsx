@@ -3,6 +3,7 @@ import InfoDialog from "@/src/components/dialogs/InfoDialog";
 import {useState} from "react";
 import {uploadGpxActivities, UploadGpxStats} from "@/src/services/uploads";
 import {fileToGpx} from "@/src/util/converters";
+import {Alert, Snackbar} from "@mui/material";
 
 type UploadActivityProps = {
     label: string
@@ -17,6 +18,7 @@ async function parseGpxFiles(files: File[]) {
             try {
                 return await fileToGpx(file);
             } catch (err) {
+                console.error(`Failed to parse GPX file "${file.name}":`, err);
                 throw new Error(
                     `Failed to parse GPX file "${file.name}": ${err instanceof Error ? err.message : err}`);
             }
@@ -25,22 +27,23 @@ async function parseGpxFiles(files: File[]) {
 }
 
 export default function UploadActivity({label, multiple, callback, sx}: UploadActivityProps) {
-    const [open, setOpen] = useState(false);
+    const [successMessage, setSuccessMessage] = useState("");
+    const [fail, setFail] = useState(false);
 
     async function uploadFiles(files: File[]) {
-        // try {
+        try {
             const collections = await parseGpxFiles(files);
+            console.log('uploadGpxActivities, collections:', collections);
             const data = await uploadGpxActivities(collections);
-            console.log('uploadFiles', data);
-            if (data.allIds.length === 0) {
-                setOpen(true)
-            } else {
-                callback(data);
-            }
-        // } catch (e: Error) {
-        //     console.error(e.message);
-        //     setOpen(true);
-        // }
+            const uploadedCount = data.allIds.length;
+            setSuccessMessage(
+                `Uploaded ${uploadedCount} ${uploadedCount === 1 ? "activity" : "activities"} successfully!`
+            );
+            callback(data);
+        } catch (e) {
+            setFail(true);
+            console.error(e);
+        }
     }
 
     return <>
@@ -50,12 +53,27 @@ export default function UploadActivity({label, multiple, callback, sx}: UploadAc
             label={label}
             multiple={multiple}
             onFilesSelected={uploadFiles}/>
-        <InfoDialog
-            message="Uploaded file is corrupt or a duplicate. Try to upload another file."
-            title="Cannot upload file"
-            open={open}
+        {fail && <InfoDialog
+            message="Uploaded file(s) is corrupt or a duplicate. Try to upload another file."
+            title="Cannot upload file(s)"
+            open={fail}
             onClose={() => {
-                setOpen(false);
-            }}/>
+                setFail(false);
+            }}/>} 
+        <Snackbar
+            open={Boolean(successMessage)}
+            autoHideDuration={5000}
+            onClose={() => setSuccessMessage("")}
+            anchorOrigin={{vertical: "bottom", horizontal: "center"}}
+        >
+            <Alert
+                severity="success"
+                variant="filled"
+                onClose={() => setSuccessMessage("")}
+                sx={{width: "100%"}}
+            >
+                {successMessage}
+            </Alert>
+        </Snackbar>
     </>
 }

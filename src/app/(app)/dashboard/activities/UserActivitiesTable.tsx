@@ -10,9 +10,11 @@ import {userActivitiesFetcher, UserActivity} from "@/src/services/activities";
 import DeleteActivityButton from "@/src/components/DeleteActivityButton";
 import {ShowMapCell} from "@/src/components/cells/ShowMapCell";
 import {ShowActivitySummaryCell} from "@/src/components/cells/ShowActivitySummaryCell";
+import {ExportGpxCell} from "@/src/components/cells/ExportGpxCell";
+import {DiscoverSegmentsCell} from "@/src/components/cells/DiscoverSegmentsCell";
+import {EditActivityNameCell} from "@/src/components/cells/EditActivityNameCell";
 import UploadActivity from "@/src/components/UploadActivity";
 import {UploadGpxStats} from "@/src/services/uploads";
-import Button from "@mui/material/Button";
 
 export default function UserActivitiesTable() {
     const [page, setPage] = useState(0);
@@ -23,24 +25,50 @@ export default function UserActivitiesTable() {
     const sortField = sortModel[0]?.field ?? 'created_at';
     const sortDirection = sortModel[0]?.sort ?? 'desc';
 
-    function onUploaded(stats: UploadGpxStats) {
-        console.log('onUploaded', stats)
-    }
-
-
     const {data, isLoading, error, mutate} = useSWR(
         ['userActivitiesFetcher', page, pageSize, sortField, sortDirection],
         () => userActivitiesFetcher(page, pageSize, sortField, sortDirection),
-        {keepPreviousData: true},
+        {keepPreviousData: true, revalidateOnFocus: false},
     );
+
+    function onUploaded(stats: UploadGpxStats) {
+        mutate();
+    }
 
     const columns: GridColDef<UserActivity>[] = [
         {
             field: 'name',
             headerName: 'Name',
-            width: 200,
-            renderCell: ({row}) =>
-                row.name
+            width: 300,
+            renderCell: ({row}) => <EditActivityNameCell
+                activityId={row.id}
+                name={row.name}
+                onSaved={(name) => mutate((current) => current && ({
+                    ...current,
+                    rows: current.rows.map((activity) =>
+                        activity.id === row.id ? {...activity, name} : activity
+                    ),
+                }))}
+            />
+        },
+        {
+            field: 'activity_date',
+            headerName: 'Date',
+            width: 130,
+            renderCell: ({row}) => {
+                if (!row.activity_date) {
+                    return '—';
+                }
+
+                const date = new Date(row.activity_date);
+                return Number.isNaN(date.getTime())
+                    ? '—'
+                    : new Intl.DateTimeFormat(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                    }).format(date);
+            },
         },
         {
             field: 'activity_type',
@@ -56,16 +84,32 @@ export default function UserActivitiesTable() {
             renderCell: ({row}) =>
                 row.length_m && `${(row.length_m / 1000).toFixed(2)} km`,
         },
-        // {
-        //     field: 'stats',
-        //     headerName: 'Show stats',
-        //     sortable: false,
-        //     width: 175,
-        //     renderCell:
-        //         ({}) => {
-        //             return <Button>Show stats</Button>
-        //         }
-        // },
+        {
+            field: 'cities_count',
+            headerName: 'Cities',
+            width: 80,
+        },
+        {
+            field: 'parks_count',
+            headerName: 'Parks',
+            width: 80,
+        },
+        {
+            field: 'segments_count',
+            headerName: 'Segments',
+            width: 90,
+        },
+        {
+            field: 'discover_segments',
+            headerName: 'Discover',
+            sortable: false,
+            width: 90,
+            renderCell: ({row}) => <DiscoverSegmentsCell
+                activityId={row.id}
+                activityName={row.name}
+                onDiscovered={mutate}
+            />,
+        },
         {
             field: 'summary',
             headerName: 'Show summary',
@@ -73,7 +117,7 @@ export default function UserActivitiesTable() {
             width: 175,
             renderCell:
                 ({row}) => {
-                    return <ShowActivitySummaryCell ai_summary={row.ai_summary} id={row.id} />
+                    return <ShowActivitySummaryCell ai_summary={row.ai_summary} id={row.id}/>
                 }
         },
         {
@@ -85,6 +129,13 @@ export default function UserActivitiesTable() {
                 ({row}) => {
                     return <ShowMapCell activityId={row.id}/>
                 }
+        },
+        {
+            field: 'export',
+            headerName: 'Export GPX',
+            sortable: false,
+            width: 100,
+            renderCell: ({row}) => <ExportGpxCell activity={row}/>,
         },
         {
             field: 'delete',
@@ -108,31 +159,33 @@ export default function UserActivitiesTable() {
     const rowCount = data?.total || 0;
 
     return (
-        <Paper sx={{height: 700, width: '100%'}}>
+        <>
             <UploadActivity
                 label="Upload activities"
                 multiple={true}
                 sx={{}}
                 callback={onUploaded}/>
-            <DataGrid<UserActivity>
-                columns={columns}
-                rows={rows}
-                rowCount={rowCount}
-                pageSizeOptions={[10]}
-                paginationModel={{page, pageSize}}
-                onPaginationModelChange={(model) => {
-                    setPage(model.page);
-                    setPageSize(model.pageSize);
-                }}
-                onSortModelChange={(model) => {
-                    setSortModel(model);
-                    setPage(0);
-                }}
-                paginationMode="server"
-                loading={isLoading}
-                pagination
-                disableRowSelectionOnClick
-            />
-        </Paper>
+            <Paper sx={{height: 700, width: '100%', p: 1}}>
+                <DataGrid<UserActivity>
+                    columns={columns}
+                    rows={rows}
+                    rowCount={rowCount}
+                    pageSizeOptions={[10]}
+                    paginationModel={{page, pageSize}}
+                    onPaginationModelChange={(model) => {
+                        setPage(model.page);
+                        setPageSize(model.pageSize);
+                    }}
+                    onSortModelChange={(model) => {
+                        setSortModel(model);
+                        setPage(0);
+                    }}
+                    paginationMode="server"
+                    loading={isLoading}
+                    pagination
+                    disableRowSelectionOnClick
+                />
+            </Paper>
+        </>
     );
 }

@@ -14,21 +14,22 @@ function isComplete(item: PlaceSummary) {
     return item.total_segments === item.visited_segments;
 }
 
-interface CompletionListProps {
+interface CompletionTableProps {
     type: string
     label: string;
     items: (PlaceSummary)[]
 }
 
-export default function CompletionTable({
-                                            type,
-                                            label,
-                                            items,
-                                        }: CompletionListProps) {
+export default function CompletionTable(
+    {
+        type,
+        label,
+        items,
+    }: CompletionTableProps) {
     const completedCount = items.filter(isComplete).length;
     const sortedItems = items.sort((a: PlaceSummary, b: PlaceSummary) => {
         return a.total_segments / a.visited_segments - b.total_segments / b.visited_segments
-    })
+    });
     return (
         <TableContainer component={Paper}>
             <Table sx={{minWidth: 650}} size="small" aria-label="a dense table">
@@ -51,8 +52,11 @@ export default function CompletionTable({
                                 sx={{'&:last-child td, &:last-child th': {border: 0}}}
                             >
                                 <TableCell component="th" scope="row">
-                                    {type === 'park' ? <ParkTrailsDialog name={item.name ?? 'Unknown'} label={item.name ?? "Unnamed"} osm={item.osm}/> :
-                                        <CityStreetsDialog label={item.name ?? "Unnamed"} osm={item.osm}/>}
+                                    {type === 'park' ?
+                                        <ParkTrailsDialog name={item.name ?? 'Unknown'} label={item.name ?? "Unnamed"}
+                                                          osm={item.osm}/> :
+                                        (item.city_id && <CityStreetsDialog label={item.name ?? "Unnamed"} name={item.name ?? "No specified"}
+                                                           cityId={item.city_id}/>)}
                                 </TableCell>
                                 <TableCell align="right">
                                     {hasValidSegments ? `${Math.round(percent)}%` : "—"}

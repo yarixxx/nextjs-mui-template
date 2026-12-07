@@ -42,7 +42,7 @@ export default function UserParksTable() {
     const {data, isLoading, error} = useSWR<PageResult>(
         ['userParksFetcher', page, pageSize, sortField, sortDirection, hideNoSegments, hideCompleted],
         () => userParksFetcher(page, pageSize, sortField, sortDirection, {hideNoSegments, hideCompleted}),
-        {keepPreviousData: true},
+        {keepPreviousData: true, revalidateOnFocus: false},
     );
 
     if (error) {
@@ -88,8 +88,7 @@ export default function UserParksTable() {
             sortable: false,
             width: 150,
             renderCell:
-                ({row}) => row.total_segments ?
-                    <ParkTrailsDialog
+                ({row}) => row.total_segments > 0 ? <ParkTrailsDialog
                         osm={row.osm}
                         label={row.total_segments}
                         name={row.name}/> : <Button disabled={true}>0</Button>

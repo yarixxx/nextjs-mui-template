@@ -37,17 +37,8 @@ export async function BriefStats() {
             label: "Activities",
             value: activities.toLocaleString(),
             href: "/dashboard/activities",
-            color: "info.main",
+            color: "warning.main",
             bg: "info.lighter"
-        },
-        {
-            key: "cities",
-            icon: <LocationCityIcon fontSize="small"/>,
-            label: "Cities",
-            value: citiesCount.toLocaleString(),
-            href: "/dashboard/cities",
-            color: "success.main",
-            bg: "success.lighter"
         },
         {
             key: "parks",
@@ -55,8 +46,17 @@ export async function BriefStats() {
             label: "Parks",
             value: parksCount.toLocaleString(),
             href: "/dashboard/parks",
-            color: "warning.main",
+            color: "success.main",
             bg: "warning.lighter"
+        },
+        {
+            key: "cities",
+            icon: <LocationCityIcon fontSize="small"/>,
+            label: "Cities",
+            value: citiesCount.toLocaleString(),
+            href: "/dashboard/cities",
+            color: "blue",
+            bg: "success.lighter"
         },
     ];
 

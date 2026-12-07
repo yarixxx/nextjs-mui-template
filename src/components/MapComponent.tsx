@@ -1,18 +1,23 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import {GeoJSON, MapContainer, TileLayer} from "react-leaflet";
+import {Circle, CircleMarker, GeoJSON, MapContainer, Popup, TileLayer} from "react-leaflet";
 import type {Feature, FeatureCollection} from 'geojson';
 import {MapAutoZoom} from "@/src/components/MapAutoZoom";
 import {useCallback} from "react";
-import {Layer, type PathOptions} from "leaflet";
+import {Layer, StyleFunction} from "leaflet";
 
 interface MapComponentProps {
     location: [number, number];
     activities?: FeatureCollection;
     parks?: FeatureCollection;
     cities?: FeatureCollection;
+    cityLayerKey?: string;
     segments?: FeatureCollection;
+    currentUserLocation?: {
+        position: [number, number];
+        accuracy: number;
+    };
 }
 
 const activityStyle = {
@@ -34,13 +39,21 @@ const parkStyle = {
     opacity: 0.7,
 }
 
-function segmentsStyle(feature: Feature): PathOptions {
+const segmentsStyle: StyleFunction = (feature) => {
     return feature?.properties?.visited
         ? { color: '#2563eb', weight: 2, opacity: 1 }
         : { color: '#9ca3af', weight: 2, opacity: 0.6 };
-}
+};
 
-export default function MapComponent({location, activities, parks, cities, segments}: MapComponentProps) {
+export default function MapComponent({
+    location,
+    activities,
+    parks,
+    cities,
+    cityLayerKey,
+    segments,
+    currentUserLocation,
+}: MapComponentProps) {
 
     const onEachCity = useCallback((feature: Feature, layer: Layer) => {
         layer.bindPopup(feature.properties?.name ?? "Unknown city");
@@ -53,7 +66,7 @@ export default function MapComponent({location, activities, parks, cities, segme
     return (
             <MapContainer
                 center={location}
-                zoom={13}
+                zoom={9}
                 zoomSnap={1}
                 zoomDelta={1}
                 style={{
@@ -61,19 +74,21 @@ export default function MapComponent({location, activities, parks, cities, segme
                     width: "100%",
                 }}
             >
-                <TileLayer
+                {/* <TileLayer
                     url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                />
-                {activities &&
+                /> */}
+                {(activities || cities || parks) &&
                     <MapAutoZoom
-                        key={activities.features.length}
                         activities={activities}
-                        cities={cities}
-                        parks={parks}/>}
+                        // cities={cities}
+                        // parks={parks}
+                        />
+                }
                 {segments && <GeoJSON
                     data={segments}
                     style={segmentsStyle}/>}
                 {cities && <GeoJSON
+                    key={cityLayerKey}
                     data={cities}
                     style={cityStyle}
                     onEachFeature={onEachCity}/>}
@@ -81,9 +96,23 @@ export default function MapComponent({location, activities, parks, cities, segme
                     data={parks}
                     style={parkStyle}
                     onEachFeature={onEachPark}/>}
-                {activities && <GeoJSON
+                {activities && activities.features && <GeoJSON
                     data={activities}
                     style={activityStyle}/>}
+                {currentUserLocation && <>
+                    <Circle
+                        center={currentUserLocation.position}
+                        radius={currentUserLocation.accuracy}
+                        pathOptions={{color: "#1976d2", fillColor: "#1976d2", fillOpacity: 0.12, weight: 1}}
+                    />
+                    <CircleMarker
+                        center={currentUserLocation.position}
+                        radius={7}
+                        pathOptions={{color: "#ffffff", fillColor: "#1976d2", fillOpacity: 1, weight: 2}}
+                    >
+                        <Popup>Your current location</Popup>
+                    </CircleMarker>
+                </>}
             </MapContainer>
     );
 }

@@ -5,11 +5,12 @@ import {useRouter} from 'next/navigation';
 import dynamic from "next/dynamic";
 import {UploadGpxStats} from "@/src/services/activities";
 import {FeatureCollection} from "geojson";
-import {Box, Button, Typography} from "@mui/material";
+import {Alert, Box, Button, Snackbar, Typography} from "@mui/material";
 import AllStatistics from "@/src/components/AllStatistics";
 import {CreateAccountDialog} from "@/src/components/dialogs/CreateAccountDialog";
 import UploadActivity from "@/src/components/UploadActivity";
 import {AllActivitiesSummary} from "@/src/services/allActivitiesStats";
+import {useState} from "react";
 
 const MapComponent = dynamic(
     () => import('@/src/components/MapComponent'), {ssr: false});
@@ -18,11 +19,13 @@ interface ExploreClientProps {
     activities: FeatureCollection
     cities: FeatureCollection
     parks: FeatureCollection
-    stats: AllActivitiesSummary
+    stats: AllActivitiesSummary | null
+    statsError: boolean
 }
 
-export default function ExploreClient({activities, cities, parks, stats}: ExploreClientProps) {
+export default function ExploreClient({activities, cities, parks, stats, statsError}: ExploreClientProps) {
     const router = useRouter();
+    const [showStatsError, setShowStatsError] = useState(statsError);
 
     function onUploadComplete(stats: UploadGpxStats) {
         const activityId = stats.allIds[0];
@@ -62,6 +65,21 @@ export default function ExploreClient({activities, cities, parks, stats}: Explor
                 />
 
                 {stats && <AllStatistics stats={stats}/>}
+                <Snackbar
+                    open={showStatsError}
+                    autoHideDuration={5000}
+                    onClose={() => setShowStatsError(false)}
+                    anchorOrigin={{vertical: "bottom", horizontal: "center"}}
+                >
+                    <Alert
+                        severity="error"
+                        variant="filled"
+                        onClose={() => setShowStatsError(false)}
+                        sx={{width: "100%"}}
+                    >
+                        Unable to load activity statistics.
+                    </Alert>
+                </Snackbar>
             </Box>
         </Box>
     );

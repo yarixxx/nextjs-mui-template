@@ -10,7 +10,6 @@ import * as React from "react";
 import useSWR from "swr";
 import {getTrailsForPark} from "@/src/services/streets";
 
-
 export function isComplete(item: PlaceSummary) {
     return item.total_segments === item.visited_segments;
 }
@@ -23,7 +22,7 @@ export default function VisitedTrailsTable({osm}: VisitedTrailsTableProps) {
     const {data, isLoading} = useSWR(
         ['getTrailsForPark', osm],
         () => getTrailsForPark(osm),
-        {keepPreviousData: false},
+        {keepPreviousData: false, revalidateOnFocus: false},
     );
     const completedCount = data?.filter(isComplete).length;
     const totalSegments = data?.reduce((a, {total_segments}) => total_segments + a, 0);
@@ -47,7 +46,6 @@ export default function VisitedTrailsTable({osm}: VisitedTrailsTableProps) {
                     {sortedItems.map((item: PlaceSummary, i: number) => {
                             const hasValidSegments = item.total_segments != null && item.total_segments > 0;
                             const percent = hasValidSegments ? (item.visited_segments / item.total_segments) * 100 : 0;
-                            console.log('item', item, hasValidSegments, percent);
                             return <TableRow
                                 key={`${item.name ?? "unnamed"}-${i}`}
                                 sx={{'&:last-child td, &:last-child th': {border: 0}}}

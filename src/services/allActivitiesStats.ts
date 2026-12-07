@@ -1,5 +1,4 @@
 import {createClient} from "@/src/lib/supabase/server";
-import {generateActivitySummary} from "@/src/services/ai";
 
 export interface ActivitySummary {
     name: string;
@@ -14,6 +13,7 @@ export interface ActivitySummary {
 export interface PlaceSummary {
     name: string | null;
     osm: string;
+    city_id?: string;
     visited_segments: number;
     total_segments: number;
     percent_visited: number;
@@ -46,7 +46,7 @@ export async function getOrGenerateActivitySummary(activityId: string, summary: 
         return activity.ai_summary;
     }
 
-    const generatedSummary = await generateActivitySummary(summary);
+    const generatedSummary = '';
 
     const {error: updateError} = await supabase
         .from('user_activities')
@@ -68,7 +68,7 @@ export async function getActivitySummary(activity_id: string): Promise<ActivityS
 
     if (error) {
         console.error(error);
-        throw error;
+        return {cities: [], parks: [], streets: [], segments_count: 0} as ActivitySummary;
     }
 
     return await data;

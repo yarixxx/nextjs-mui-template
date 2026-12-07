@@ -17,7 +17,6 @@ export function ParkAutoZoom({parks}: ParkAutoZoomProps) {
                 const layer = L.geoJSON(parks);
                 bounds.extend(layer.getBounds());
             }
-
             if (bounds.isValid()) {
                 map.fitBounds(bounds, {
                     padding: [24, 25],

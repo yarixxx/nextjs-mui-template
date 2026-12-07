@@ -24,8 +24,6 @@ export function FileSelector({
     ) => {
         if (event.target.files) {
             onFilesSelected(Array.from(event.target.files));
-
-            // optional: reset input so selecting same file again triggers change
             event.target.value = '';
         }
     };

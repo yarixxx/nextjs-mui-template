@@ -19,7 +19,7 @@ export function ShowMapCell({ activityId }: ShowMapCellProps) {
                 Show On Map
             </Button>
 
-            {open && <ActivityMapDialog
+            {open && activityId && <ActivityMapDialog
                 activityId={activityId}
                 open={open}
                 onClose={() => setOpen(false)}
