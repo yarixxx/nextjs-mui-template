@@ -33,15 +33,27 @@ export interface NamedFeature extends Feature {
     name: string;
 }
 
+function isSegmentVisible(feature: Feature | undefined, segmentFilter: "visited" | "unvisited") {
+    const visited = Boolean(feature?.properties?.visited);
+    return visited === (segmentFilter === "visited");
+}
+
 function segmentsStyle(segmentFilter: "visited" | "unvisited"): StyleFunction {
     return (feature) => {
-        const visited = Boolean(feature?.properties?.visited);
-        return visited === (segmentFilter === "visited")
-            ? visited
-                ? { color: 'blue', weight: 2, opacity: 1 }
-                : { color: 'navy', weight: 2, opacity: 0.5, dashArray: '4, 4' }
-            : { opacity: 0 };
+        if (!isSegmentVisible(feature, segmentFilter)) {
+            return { opacity: 0, interactive: false };
+        }
+
+        return feature?.properties?.visited
+            ? { color: 'blue', weight: 2, opacity: 1, interactive: false }
+            : { color: 'navy', weight: 2, opacity: 0.5, dashArray: '4, 4', interactive: false };
     };
+}
+
+function segmentHitAreaStyle(segmentFilter: "visited" | "unvisited"): StyleFunction {
+    return (feature) => isSegmentVisible(feature, segmentFilter)
+        ? { color: 'black', weight: 16, opacity: 0, interactive: true }
+        : { opacity: 0, interactive: false };
 }
 
 export default function CityMap({location, activities, city, segments, segmentFilter}: CityMapProps) {
@@ -84,6 +96,11 @@ export default function CityMap({location, activities, city, segments, segmentFi
         layer.bindPopup(feature.name ?? "Unknown city!");
     }, []);
 
+    const onEachSegment = useCallback((feature: Feature, layer: Layer) => {
+        const name = feature.properties?.name;
+        layer.bindPopup(typeof name === "string" && name.trim() ? name : "Unnamed segment");
+    }, []);
+
     return (
         <MapContainer
             center={location}
@@ -106,13 +123,17 @@ export default function CityMap({location, activities, city, segments, segmentFi
             {activities && <GeoJSON
                 data={activities}
                 style={activityStyle}/>}
-            {segments && <GeoJSON
-                data={segments}
-                style={segmentsStyle(segmentFilter)}/>}
             {city && <GeoJSON
                 data={city}
                 style={cityStyle}
                 onEachFeature={onEachCity}/>}
+            {segments && <GeoJSON
+                data={segments}
+                style={segmentsStyle(segmentFilter)}/>}
+            {segments && <GeoJSON
+                data={segments}
+                style={segmentHitAreaStyle(segmentFilter)}
+                onEachFeature={onEachSegment}/>}
             {currentUserLocation && <>
                 <Circle
                     center={currentUserLocation.position}

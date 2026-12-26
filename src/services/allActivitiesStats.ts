@@ -68,7 +68,7 @@ export async function getActivitySummary(activity_id: string): Promise<ActivityS
 
     if (error) {
         console.error(error);
-        return {cities: [], parks: [], streets: [], segments_count: 0} as ActivitySummary;
+        throw error;
     }
 
     return await data;
