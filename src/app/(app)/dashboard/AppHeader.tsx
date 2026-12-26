@@ -3,11 +3,17 @@
 import {AppBar, Box, Toolbar, Button} from "@mui/material";
 import Typography from "@mui/material/Typography";
 import LogoutButton from "@/src/components/auth/LogoutButton";
+import {useAuth} from "@/src/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
 export default function AppHeader() {
     const router = useRouter();
+    const {user} = useAuth();
+    const nickname = user?.user_metadata.nickname;
+    const username = typeof nickname === "string" && nickname.trim()
+        ? nickname.trim()
+        : user?.email ?? "Account";
 
     return <AppBar position="static" color="default" elevation={1}>
         <Toolbar>
@@ -54,6 +60,15 @@ export default function AppHeader() {
                 </Button>
             </Box>
             <Box sx={{flexGrow: 1}}/>
+            <Typography
+                variant="body2"
+                noWrap
+                aria-label={`Signed in as ${username}`}
+                title={username}
+                sx={{maxWidth: 160, mx: 1}}
+            >
+                {username}
+            </Typography>
             <LogoutButton/>
         </Toolbar>
     </AppBar>
