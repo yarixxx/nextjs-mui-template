@@ -6,6 +6,7 @@ import React from "react";
 import useSWR from "swr";
 import {
     getCitySegmentsShape,
+    getCityParksShape,
     getCityShape,
     getUserActivitiesShape
 } from "@/src/services/activities";
@@ -20,6 +21,7 @@ type ParkMapDialogProps = {
 export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
     const [segmentFilter, setSegmentFilter] = React.useState<"visited" | "unvisited">("unvisited");
     const [showActivity, setShowActivity] = React.useState(true);
+    const [showParks, setShowParks] = React.useState(true);
     const {data: cityShape, isLoading} = useSWR(
         cityId ? ['getCityShape', cityId] : null,
         () => getCityShape(cityId)
@@ -28,6 +30,11 @@ export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
     const {data: segmentsShape} = useSWR(
         cityId ? ['getCitySegmentsShape', cityId] : null,
         () => getCitySegmentsShape(cityId)
+    );
+
+    const {data: parksShape} = useSWR(
+        cityId ? ['getCityParksShape', cityId] : null,
+        () => getCityParksShape(cityId)
     );
 
     const {data: activitiesShape} = useSWR(
@@ -49,6 +56,7 @@ export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
                 key={cityId}
                 city={cityShape}
                 activities={showActivity ? activitiesShape : undefined}
+                parks={showParks ? parksShape : undefined}
                 segments={segmentsShape}
                 segmentFilter={segmentFilter}
                 location={[37.38, -122.08]}/>}
@@ -72,6 +80,13 @@ export function CityMapDialog({cityId, open, onClose}: ParkMapDialogProps) {
                     onChange={(event) => setShowActivity(event.target.checked)}
                 />}
                 label="Show activity"
+            />
+            <FormControlLabel
+                control={<Checkbox
+                    checked={showParks}
+                    onChange={(event) => setShowParks(event.target.checked)}
+                />}
+                label="Show parks"
             />
             <Button onClick={onClose}>Close</Button>
         </DialogActions>

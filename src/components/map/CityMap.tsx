@@ -12,6 +12,7 @@ interface CityMapProps {
     location: [number, number];
     activities?: FeatureCollection;
     city: NamedFeatureCollection;
+    parks?: FeatureCollection;
     segments?: FeatureCollection;
     segmentFilter: "visited" | "unvisited";
 }
@@ -25,6 +26,12 @@ const activityStyle = {
 
 const cityStyle = {
     color: 'blue',
+    weight: 1,
+    opacity: 0.7,
+}
+
+const parkStyle = {
+    color: 'green',
     weight: 1,
     opacity: 0.7,
 }
@@ -56,7 +63,7 @@ function segmentHitAreaStyle(segmentFilter: "visited" | "unvisited"): StyleFunct
         : { opacity: 0, interactive: false };
 }
 
-export default function CityMap({location, activities, city, segments, segmentFilter}: CityMapProps) {
+export default function CityMap({location, activities, city, parks, segments, segmentFilter}: CityMapProps) {
     const [currentUserLocation, setCurrentUserLocation] = useState<{
         position: [number, number];
         accuracy: number;
@@ -101,6 +108,11 @@ export default function CityMap({location, activities, city, segments, segmentFi
         layer.bindPopup(typeof name === "string" && name.trim() ? name : "Unnamed segment");
     }, []);
 
+    const onEachPark = useCallback((feature: Feature, layer: Layer) => {
+        const name = feature.properties?.name;
+        layer.bindPopup(typeof name === "string" && name.trim() ? name : "Unnamed park");
+    }, []);
+
     return (
         <MapContainer
             center={location}
@@ -127,6 +139,10 @@ export default function CityMap({location, activities, city, segments, segmentFi
                 data={city}
                 style={cityStyle}
                 onEachFeature={onEachCity}/>}
+            {parks && <GeoJSON
+                data={parks}
+                style={parkStyle}
+                onEachFeature={onEachPark}/>}
             {segments && <GeoJSON
                 data={segments}
                 style={segmentsStyle(segmentFilter)}/>}

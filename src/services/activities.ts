@@ -198,6 +198,18 @@ export async function getCitySegmentsShape(p_city_id: string): Promise<FeatureCo
     return data;
 }
 
+export async function getCityParksShape(p_city_id: string): Promise<FeatureCollection> {
+    const supabase = await createClient();
+    const {data, error} = await supabase.rpc("get_city_parks_geojson", {city_osm: p_city_id});
+
+    if (error) {
+        console.error(error);
+        throw error;
+    }
+
+    return data;
+}
+
 export async function getParkShape(p_park_id: string): Promise<NamedFeatureCollection> {
     const supabase = await createClient();
     const {data, error} = await supabase.rpc("get_park_shape", {p_park_id});
